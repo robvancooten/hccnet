@@ -30,13 +30,23 @@ maakScene()
           lightholder.quaternion.copy(camera.quaternion);
         }
 
-                    if (showCPU) {
+/*************************************************************
+    import Stats from './jsm/libs/stats.module.js';
+                let stats; 
+                if (showCPU) toonCPU(); 
+                function toonCPU() 
+                {
+                stats = new Stats();                        
                 document.body.appendChild(stats.dom);
                 //  alert(stats.dom); 
                 stats.dom.style.position = 'absolute';
                 stats.dom.style.top = '100px';
                 stats.dom.style.left = '10px';
             }
+        function render() {
+            stats.update();
+        } 
+*************************************************************/                   
 
 CSS: 
             touch-action: none;
