@@ -82,13 +82,12 @@
       INTERSECTION,
     } from 'three-bvh-csg';
 
-    import { TransformControls } from './jsm/controls/TransformControls.js';
     import { OrbitControls } from './jsm/controls/OrbitControls.js';
     import { FontLoader } from './jsm/loaders/FontLoader.js';
     import { TextGeometry } from './jsm/geometries/TextGeometry.js';
     import Stats from './jsm/libs/stats.module.js';
 
-    let camera, scene, renderer, transformControls;
+    let camera, scene, renderer;
     let kop;
     let groepDuo;
     const pieces = [];
@@ -104,8 +103,8 @@
     let richting = 0;
     let rot = 1; let ringNummer = 1; let nummer = 0;
     let toonOnce = true;
-    let showCPU = true; 
-    let stats ; 
+    let showCPU = true;
+    let stats;
 
     init();
 
@@ -114,8 +113,8 @@
       maakScene();
       maakBelichting();
       maakTekst(mess);
-      if (showCPU) 
-          toonCPU();
+      if (showCPU)
+        toonCPU();
 
       laadModelAsync();
 
@@ -151,7 +150,7 @@
     }
 
     function render() {
-      stats.update();      
+      stats.update();
       if (groepDuo != null)
         groepDuo.rotation.y += 0.02 * richting;
       //   console.log("Richting: " + richting); 
@@ -222,7 +221,7 @@
       kop = gltf.scene.children[0];
       kop.scale.multiplyScalar(1);  // 50 
       kop.rotation.z = 0.5;  //  *Math(PI); 
-      scene.add(kop); 
+      scene.add(kop);
 
       splitsKop();
       toonDuoKoppen();
@@ -299,10 +298,9 @@
             box.updateMatrixWorld(true);
 
             vertex.copy(box.position);
-            //  vertices.push(vertex);  // vreemd verticesR werkt dan niet....
+            vertices.push(vertex);  // vreemd verticesR werkt dan niet....
             let pos3 = box.position;
-            //  vertices.push(box.position);
-            vertices.push(pos3);
+            //      vertices.push(pos3);
 
             const boxBrush = new Brush(box.geometry);
             boxBrush.position.copy(box.position);
@@ -319,166 +317,65 @@
                   let pc = piece.clone();
                   pieces.push(pc);
                   //  scene.add(pc);   // werkt 
-
                   //    scene.add(pieces[aantalCubes]);    // werkt ook  
                   aantalCubes++;
                 }
-              }
-
-              toonKop();
-              //   toonRandomKop(cellYCenter);
-              maakTekst("Lego blocks....");
+              }  // end if cellY < 8 
 
 
-            }
+            }  // end if (result.geometry.getAttribute("position").count > 0)
 
             box.geometry.dispose();
             box.material.dispose();
+
           }  // end for x
         }   // end for y
         //  console.log(">> aantal boxes in y vlak: " + aantalCubes);
       }   // end for z
       console.log("\n >> aantal boxes: " + aantalCubes + "\n");
       //  console.log(">> cellYCenter: " + cellYCenter);
-
-    };   // end splitsKop; 
-
-
-    function ssplitsKop() {
-      const mesh = kop.getObjectByProperty("isMesh", true);
-
-      if (!mesh) throw new Error("No mesh found")
-
-      mesh.updateWorldMatrix(true, false);
-
-      // Put source geometry in world coordinates so the boxes use the same space.
-      const sourceGeometry = mesh.geometry.clone();
-      sourceGeometry.applyMatrix4(mesh.matrixWorld);
-
-      const sourceBrush = new Brush(sourceGeometry, mesh.material);
-      sourceBrush.updateMatrixWorld(true);
-
-      const bounds = new THREE.Box3().setFromObject(mesh);
-      console.log("bounds.max.x: " + bounds.max.x.toFixed(2));
-      console.log("bounds.min.x: " + bounds.min.x.toFixed(2));
-
-      const evaluator = new Evaluator();
-
-      let deltaX = 0; let deltaY = 0; let deltaZ = 0;
-      const cellSize = 2;
-      let cellX = -1; let cellY = -1; let cellZ = -1;
-
-      cellYCenter = (bounds.max.y - bounds.min.y) / (2 * cellSize);
-      cellYCenter = Math.floor(cellYCenter);
-
-      let shift = 1.2;   // 2,  0.1 boxes iets gescheiden tonen. 
-      /*****    x      ****/
-      for (let x = bounds.min.x; x < bounds.max.x; x += cellSize) {
-        cellX++;
-        cellY = cellZ = -1;
-        //  console.log("cellX " + cellX);
-        deltaY = deltaZ = 0;
-        deltaX = deltaX + shift;
-        /*****    y      ****/
-        for (let y = bounds.min.y; y < bounds.max.y; y += cellSize) {
-          cellY++;
-          cellZ = -1;
-          deltaZ = -1;
-          deltaY = deltaY + shift;
-          /*****    z      ****/
-          for (let z = bounds.min.z; z < bounds.max.z; z += cellSize) {
-            cellZ++;
-            let box = new THREE.Mesh(
-              new THREE.BoxGeometry(cellSize, cellSize, cellSize),
-              new THREE.MeshBasicMaterial()
-            );
-
-            box.position.set(x + cellSize / 2 + deltaX, y + cellSize / 2 + deltaY, z + cellSize / 2 + deltaZ);
-            box.updateMatrixWorld(true);
-
-            vertex.copy(box.position);
-            console.log("vertex: " + vertex.x);
-            //  vertices.push(vertex);  // vreemd verticesR werkt dan niet....
-            vertices.push(box.position);
-            //vertices.push(vertex);
-            console.log("vertices[aantalCubes].x " + vertices[aantalCubes].x + "-" + vertices[aantalCubes].y + "-" + vertices[aantalCubes].z);
-
-            const boxBrush = new Brush(box.geometry);
-            boxBrush.position.copy(box.position);
-            boxBrush.updateMatrixWorld(true);
-
-            const result = evaluator.evaluate(sourceBrush, boxBrush, INTERSECTION);
-
-            if (result.geometry.getAttribute("position").count > 0) {
-              const piece = new THREE.Mesh(result.geometry, mesh.material);
-
-              if (cellY < 8) {
-                if ((cellY == 6 && cellX > 1) || (cellY != 6))  // in cellY==6 zitten twee corrupte cellen.                 
-                  pieces.push(piece.clone());
-              }
-
-              toonKop();
-            //  toonRandomKop(cellYCenter);
-              maakTekst("Lego blocks....");
-
-              aantalCubes++;
-            }
-
-            box.geometry.dispose();
-            box.material.dispose();
-          }  // end for x
-        }   // end for y
-        //  console.log(">> aantal boxes in y vlak: " + aantalCubes);
-      }   // end for z
-      console.log("\n >> aantal boxes: " + aantalCubes + "\n");
-      //  console.log(">> cellYCenter: " + cellYCenter);
+       toonKop();  // OK
+     // toonRandomKop(cellYCenter);
+      maakTekst("Lego blocks....");
 
     };   // end splitsKop; 
 
 
     function toonKop() {
-    //   let shift = 1;
-      for (let k = 0; k < pieces.length; k++) {
-        scene.add(pieces[k]);
-        //    pieces[k].position.set(vertices[k].x, vertices[k].y + shift * 10, vertices[k].z);
+      let groepKop = new THREE.Group();
+      for (let k = 0; k < aantalCubes; k++) {
+        pieces[k].position.set(vertices[k].x, vertices[k].y, vertices[k].z);  // ok
+        // pieces[k].position.copy(vertices[k]);  // ok       
+        groepKop.add(pieces[k]);
         //   pieces[k].position.y += -0.25;
-        //    if (k%50==0)
-        //      console.log("k: " + k + "  pieces[k].position.y: " + pieces[k].position.y);
+        if (k % 50 == 0)
+          console.log("k: " + k + "  pieces[k].position.y: " + pieces[k].position.y);
+
+        //  toonOnce = false;
+
         //https://javascript.plainenglish.io/get-object-position-in-a-three-js-scene-dynamically-fcc355edfbad 
-      }
-    }
-
-
-    function ttoonKop() {
-      let shift = 0;
-      for (let k = 0; k < pieces.length; k++) {
-        scene.add(pieces[k]);
-        //        pieces[k].position.copy(vertices); 
-        //      pieces[k].position.set(vertices[k].x, vertices[k].y + shift * 10, vertices[k].z);
-        pieces[k].position.set(vertices[k]);  // werkt niet
-        //    boxBrush.position.copy(box.position);
-        //      pieces[k].position.y += 0.5;
-        //   if (k % 50 == 0)
-        //     console.log("k: " + k + "  pieces[k].position.y: " + pieces[k].position.y);
-      }
-      //  toonOnce = false;
+      }  // end for k; 
+      
+      groepKop.position.x = 0;
+      scene.add(groepKop);
     }
 
     function toonRandomKop(cellYCenter) {
-      //   let cellYCenter = cC ; 
-      let shift = 0;
+
       let randomHoogte;
+      let groepRandom = new THREE.Group();
 
       for (let k = 0; k < pieces.length; k++) {
-        randomHoogte = Math.floor(Math.random() * cellYCenter);
+        randomHoogte = Math.floor(Math.random() * 1 * cellYCenter);
 
         pieces[k].position.set(randomHoogte, randomHoogte, randomHoogte);
-        //  verticesR.push(pieces[k].position);
-        scene.add(pieces[k]);
-        // pieces[k].position.y += -25;
-        //  console.log("k: " + k + "  pieces[k].position.y: " + pieces[k].position.y);
-        //  console.log("verticesR" + verticesR[k].y);
+        verticesR.push(pieces[k].position);
+        groepRandom.add(pieces[k]);
       }
+
+      groepRandom.position.y = 0;
+      scene.add(groepRandom);
+
       toonOnce = false;
     }
 
@@ -626,14 +523,6 @@
 
       scene.add(camera);
 
-      /*
-
-      transformControls = new TransformControls(
-        camera,
-        renderer.domElement,
-      );      */
-
-
     }
 
     function pointerDown() {
@@ -668,26 +557,14 @@
 
     }   // einde pointerDown
 
-    function transForm() {
-      //   let transformControls = new TransformControls(camera, renderer.domElement);
-      //   transformControls.addEventListener('change', render);
-
-      if (kop != null)
-        transformControls.attach(kop);
-
-      //  transformControls.setSpace("local");
-
-      scene.add(transformControls);
+    function toonCPU() {
+      stats = new Stats();
+      document.body.appendChild(stats.dom);
+      //  alert(stats.dom); 
+      stats.dom.style.position = 'absolute';
+      stats.dom.style.top = '100px';
+      stats.dom.style.left = '10px';
     }
-
-function toonCPU(){
-                stats = new Stats();
-                document.body.appendChild(stats.dom);
-                //  alert(stats.dom); 
-                stats.dom.style.position = 'absolute';
-                stats.dom.style.top = '100px';
-                stats.dom.style.left = '10px';            
-  }  
 
   </script>
 
