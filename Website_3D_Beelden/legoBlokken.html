@@ -2,7 +2,7 @@
 <html lang="en">
 
 <head>
-  <title>Random Blocks to a Head.</title>
+  <title>Head formed by Random Blocks.</title>
   <meta charset="utf-8">
   <!-- 
 		<meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
@@ -95,6 +95,7 @@
     let aantalCubes = 0; // aantalCubes
     const vertex = new THREE.Vector3();
     const vertices = []; const verticesR = [];
+    let zwaartepunt = new THREE.Vector3();
 
     let controls;
     let mess = "Waiting \n for \n Lego \n blocks \n .............";
@@ -102,6 +103,8 @@
     let k = 0; let n = 0;
     let richting = 0;
     let rot = 1; let ringNummer = 1; let nummer = 0;
+    let schaal=2; 
+    let pieceNummer = 0;
     let toonOnce = true;
     let showCPU = true;
     let stats;
@@ -153,12 +156,37 @@
       stats.update();
       if (groepDuo != null)
         groepDuo.rotation.y += 0.02 * richting;
+
+      if (pieces[pieceNummer] != null) {
+      //  let d = berekenAfstandPieceZwaartepunt();
+      //  console.log("d: " + d.toFixed(2) + "  pieceNummer: " + pieceNummer) ; 
+         if (0 ==0)         
+        {          
+          pieces[pieceNummer].rotation.y += 0.5 * 1;
+          pieces[pieceNummer].scale.set(schaal, schaal, schaal); 
+          if (pieces[pieceNummer].rotation.y > 6.28) {
+            pieces[pieceNummer].rotation.y = 0;
+            pieceNummer++;
+          }
+        }
+     //   else pieceNummer++;
+        if (pieceNummer > aantalCubes - 1)
+        {
+          pieceNummer = 0;
+          schaal=schaal*2;
+          if (schaal > 8) 
+              schaal=0.5;
+        }
+
+
+      }
+
       //   console.log("Richting: " + richting); 
       /*
       if (richting == 0)  ;
       {        
         if (toonOnce)
-          // toonKop();
+          // toonGroepKop();
           toonRandomKop(cellYCenter);
       } 
       else if (richting == 1) {
@@ -170,7 +198,7 @@
       {
         if (toonOnce)
           //   toonRandomKop(cellYCenter);
-          toonKop();
+          toonGroepKop();
       }   
       else if (richting == 3) {
         toonOnce = true;
@@ -334,14 +362,15 @@
       }   // end for z
       console.log("\n >> aantal boxes: " + aantalCubes + "\n");
       //  console.log(">> cellYCenter: " + cellYCenter);
-       toonKop();  // OK
-     // toonRandomKop(cellYCenter);
+      zwaartepunt = berekenZwaartepunt();
+      toonGroepKop();  // OK
+      // toonRandomKop(cellYCenter);
       maakTekst("Lego blocks....");
 
     };   // end splitsKop; 
 
 
-    function toonKop() {
+    function toonGroepKop() {
       let groepKop = new THREE.Group();
       for (let k = 0; k < aantalCubes; k++) {
         pieces[k].position.set(vertices[k].x, vertices[k].y, vertices[k].z);  // ok
@@ -355,9 +384,11 @@
 
         //https://javascript.plainenglish.io/get-object-position-in-a-three-js-scene-dynamically-fcc355edfbad 
       }  // end for k; 
-      
-      groepKop.position.x = 0;
+
+      groepKop.position.x = -15;
+      groepKop.position.y = -15;
       scene.add(groepKop);
+      zwaartepunt = berekenZwaartepunt();
     }
 
     function toonRandomKop(cellYCenter) {
@@ -565,6 +596,26 @@
       stats.dom.style.top = '100px';
       stats.dom.style.left = '10px';
     }
+
+    function berekenZwaartepunt() {
+      let zwaartepunt = new THREE.Vector3();
+      for (let k = 0; k < pieces.length; k++) {
+        zwaartepunt.add(pieces[k].position);
+      }
+      zwaartepunt.divideScalar(pieces.length);
+      console.log("Zwaartepunt x,y,z: " + zwaartepunt.x.toFixed(2) + ", " + zwaartepunt.y.toFixed(2) + ", " + zwaartepunt.z.toFixed(2));
+      return zwaartepunt
+    }
+
+    function berekenAfstandPieceZwaartepunt() {
+      let a = pieces[pieceNummer].position.x - zwaartepunt.x;
+      let b = pieces[pieceNummer].position.y - zwaartepunt.y;
+      let c = pieces[pieceNummer].position.z - zwaartepunt.z;
+      let d = Math.sqrt(a * a + b * b + c * c);
+      console.log("pieceNummer: " + pieceNummer +" pieces[pieceNummer].position.x: "+ pieces[pieceNummer].position.x.toFixed(2) + "\n" );
+      return d;
+    }
+
 
   </script>
 
