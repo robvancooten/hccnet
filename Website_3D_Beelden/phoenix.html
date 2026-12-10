@@ -77,8 +77,7 @@
 
       laadModelAsync();
 
-      myRenderer
-        ();
+      myRenderer();
       window.addEventListener('resize', onWindowResize);
       document.body.addEventListener("pointerdown", beweegReverse, false);
       function beweegReverse() {
@@ -112,13 +111,12 @@
       renderer = new THREE.WebGLRenderer({ alpha: true }); // transparant.  
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(window.devicePixelRatio);
-      document.body.appendChild(renderer.domElement);
-      //  container.appendChild(renderer.domElement);      			
+      document.body.appendChild(renderer.domElement);     			
     }
 
     function render() {
       if (groepDuo != null)
-        groepDuo.rotation.y += 0.02 * richting;
+        groepDuo.rotation.y += 0.02 * rot * richting;
 
       if (ringen[ringNummer] != null) {
 

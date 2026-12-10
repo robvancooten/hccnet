@@ -93,6 +93,7 @@
     const pieces = [];
     const label = ["playing", "paused"];
     let mode = 1;  // 0=play, 1=pause, 2=reverse, 3=pause
+    let toon; 
     let cellYCenter;
     let aantalCubes = 0; // aantalCubes
     const vertex = new THREE.Vector3();
@@ -125,11 +126,11 @@
       myRenderer();
 
       window.addEventListener('resize', onWindowResize);
-      let toon = document.getElementById('toon');
+      toon = document.getElementById('toon');
       toon.addEventListener("pointerdown", pointerDown, false);
 
       animate();
-      startOrbitController();
+    //  startOrbitController();
     }   // einde init
 
     function maakMenu() {
@@ -150,13 +151,13 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(window.devicePixelRatio);
       document.body.appendChild(renderer.domElement);
-      //  container.appendChild(renderer.domElement);      			
+    //   container.appendChild(renderer.domElement);      			
     }
 
     function render() {
       stats.update();
       if (groepDuo != null && mode != 0)
-        groepDuo.rotation.y += 0.001;
+        groepDuo.rotation.y += 0.005;
 
       if (pieces[pieceNummer] != null && mode != 1) {
         {
@@ -363,7 +364,7 @@
       //  console.log(">> cellYCenter: " + cellYCenter);
       toonGroepKop();  // OK
       // toonRandomKop(cellYCenter);
-      maakTekst("Lego blocks....");
+      maakTekst("Lego blocks building a head....");
       document.getElementById("toon").removeAttribute("hidden");      
 
     };   // end splitsKop; 
@@ -534,12 +535,14 @@
     }
 
     function maakScene() {
+      
+    /*
       renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setPixelRatio(window.devicePixelRatio);
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setAnimationLoop(animate);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      //		document.body.appendChild(renderer.domElement);   
+      //		document.body.appendChild(renderer.domElement);  */   
 
 
       camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 2000);
