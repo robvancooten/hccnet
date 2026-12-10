@@ -59,7 +59,7 @@
 <body>
   <div id="menu">
   </div>
-  <button type="button" id="toon" class="unselectable"> pause/play.</button>
+  <button type="button" hidden id="toon" class="unselectable"> pause/play.</button>
 
   <script type="importmap">
 			{
@@ -155,12 +155,12 @@
 
     function render() {
       stats.update();
-      if (groepDuo != null)
-        groepDuo.rotation.y += 0.02 * richting;
+      if (groepDuo != null && mode != 0)
+        groepDuo.rotation.y += 0.001;
 
       if (pieces[pieceNummer] != null && mode != 1) {
         {
-          pieces[pieceNummer].rotation.y += 0.5 * 1;
+          pieces[pieceNummer].rotation.y += 0.1 * 1;
           pieces[pieceNummer].scale.set(schaal, schaal, schaal);
           if (pieces[pieceNummer].rotation.y > 6.28) {
             pieces[pieceNummer].rotation.y = 0;
@@ -171,9 +171,12 @@
         //   else pieceNummer++;
         if (pieceNummer > aantalCubes - 1) {
           pieceNummer = 0;
-          schaal = schaal * 2;
-          if (schaal > 4)
+          schaal = schaal * 2;  // label[mode] 
+          toon.innerHTML = "<p> " + "scale: " + schaal + "x </p>";
+          if (schaal > 4) {
             schaal = 0.5;
+            toon.innerHTML = "<p> " + "scale: " + schaal + "x </p>";
+          }
         }
       }
 
@@ -361,6 +364,7 @@
       toonGroepKop();  // OK
       // toonRandomKop(cellYCenter);
       maakTekst("Lego blocks....");
+      document.getElementById("toon").removeAttribute("hidden");      
 
     };   // end splitsKop; 
 
