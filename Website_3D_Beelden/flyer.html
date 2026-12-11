@@ -23,13 +23,13 @@
             position: absolute;
             right: 15%;
             top: 85%;
-            height: 10vw;
-            width: 10vw;
+            height: 10%;
+            width: 20%;
             text-align: center;
             border-radius: 50%;
             background-color: lightgreen;
             color: darkgreen;
-            border: 5px solid darkgreen;
+            border: 15px solid darkgreen;
             text-transform: lowercase;
             z-index: +10;
         }
@@ -96,6 +96,7 @@
         let nummer;   // kop, paal nummer. 
         let lampen = [];
         let onoff = true;
+        let toon
 
         const cameraZ = 1700;
 
@@ -128,7 +129,7 @@
 
             maakRenderer();
             window.addEventListener('resize', onWindowResize);
-            let toon = document.getElementById('toon');
+            toon = document.getElementById('toon');
             toon.addEventListener("pointerdown", pressingDown, false);
 
             function pressingDown(e) {
@@ -147,6 +148,10 @@
                     scene.remove(lampen[k]);
             }
             onoff = !onoff;
+            if (!onoff)
+                toon.innerHTML = "<p> lampen aan. </p>";
+            else
+                toon.innerHTML = "<p> lampen uit. </p>";
         }
 
         function laadModel(k) {
