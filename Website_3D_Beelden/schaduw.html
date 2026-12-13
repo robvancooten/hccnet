@@ -9,6 +9,7 @@
         -->
     <!-- <meta http-equiv="refresh" content="5">    -->
     <meta name="author" content=" Rob van Cooten. Waalre. ">
+    <!-- http://localhost/www/hccnet/Website_3D_Beelden/schaduw.html?menu_keuze=3&link_nummer=1 -->
     <meta name="keywords" content="3D models, Threejs, Ceramics, shadows">
     <!--  https://sourceforge.net/projects/three-js.mirror/  -->
     <meta name="description" content="Showing all kinds of ways to show ceramics heads using ThreeJS.">
@@ -53,8 +54,6 @@
         let z = 70;
         let rayCaster;
         let controlHelper;
-        let isTouching = false,
-            touchDevice = false;
 
         let move = true;
         const mouse = new THREE.Vector2();
@@ -78,7 +77,6 @@
         animate();
 
         function init() {
-            touchDevice = is_touch_enabled();
             maakMenu();
             maakScene();
             maakBelichting();
@@ -197,6 +195,7 @@
 
             renderer.render(scene, camera);
         }  // einde render 
+
 
         function roteerKop() {
             if (kop != null) {
@@ -327,9 +326,9 @@
         }   // einde laadModel  
 
         function maakMenu() {
-
             let menu = document.getElementById("menu");
-            if (touchDevice)
+
+            if (is_touch_enabled())
                 menu.innerHTML = leesMenuTekst() + "Shadows. Touch to rotate and tilt. Select head to move. ";
             else
                 menu.innerHTML = leesMenuTekst() + "Shadows. CursorKeys or Mouse to rotate, Mousewheel to zoom. Select Head to move. ";

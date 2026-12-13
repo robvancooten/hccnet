@@ -26,8 +26,8 @@
       position: absolute;
       right: 15%;
       top: 85%;
-      height: 10vw;
-      width: 10vw;
+      height: 10%;
+      width: 10%;  /* 10vw;   */
       text-align: center;
       border-radius: 50%;
       background-color: lightgreen;
@@ -113,7 +113,7 @@
 
     init();
 
-    function init() {
+    function init() {  
       maakMenu();
       maakScene();
       maakBelichting();
@@ -127,6 +127,10 @@
 
       window.addEventListener('resize', onWindowResize);
       toon = document.getElementById('toon');
+      let isSafari = Object.prototype.toString.call(window.HTMLElement).indexOf('Constructor') > 0;  
+    //  toon.style.height = isSafari ? "20vw" : "10vw";
+    //  toon.style.width = isSafari ? "20vw" : "10vw";
+
       toon.addEventListener("pointerdown", pointerDown, false);
 
       animate();
