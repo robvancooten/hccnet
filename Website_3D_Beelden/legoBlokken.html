@@ -2,7 +2,7 @@
 <html lang="en">
 
 <head>
-  <title>Head formed by Random Blocks.</title>
+  <title>Head formed b1y Random Blocks.</title>
   <meta charset="utf-8">
   <!-- 
 		<meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
@@ -26,9 +26,9 @@
       position: absolute;
       right: 15%;
       top: 85%;
-      height: 10%;
-      width: 10%;  /* 10vw;   */
+      padding: 20px;
       text-align: center;
+      /* display:  inline-block;   */
       border-radius: 50%;
       background-color: lightgreen;
       color: darkgreen;
@@ -59,13 +59,13 @@
 <body>
   <div id="menu">
   </div>
-  <button type="button" hidden id="toon" class="unselectable" title="setting scale of cubes."> pause/play.</button>
+  <button type="button" hidden id="toon" class="unselectable" title="building HEAD with different scale of cubes."> pause/play.</button>
 
   <script type="importmap">
 			{
 				"imports": {
 					"three": "./build/three.module.js" ,
-				"three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.3/build/index.module.js",          
+			  	"three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.3/build/index.module.js",          
 					"three-bvh-csg": "https://cdn.jsdelivr.net/npm/three-bvh-csg@0.0.16/build/index.module.js"           
 
 				}
@@ -92,8 +92,8 @@
     let groepDuo;
     const pieces = [];
     const label = ["playing", "paused"];
-    let mode = 1;  // 0=play, 1=pause, 2=reverse, 3=pause
-    let toon; 
+    let mode = 1; 
+    let toon;
     let cellYCenter;
     let aantalCubes = 0; // aantalCubes
     const vertex = new THREE.Vector3();
@@ -107,44 +107,42 @@
     let rot = 1; let ringNummer = 1; let nummer = 0;
     let schaal = 2;
     let pieceNummer = 0;
-    let toonOnce = true;
-    let showCPU = true;
+    let showCPU = false;
     let stats;
 
     init();
 
-    function init() {  
+    function init() {
       maakMenu();
       maakScene();
       maakBelichting();
       maakTekst(mess);
-      if (showCPU)
-        toonCPU();
+      if (showCPU)  toonCPU();
 
       laadModelAsync();
 
       myRenderer();
-
       window.addEventListener('resize', onWindowResize);
       toon = document.getElementById('toon');
-      let isSafari = Object.prototype.toString.call(window.HTMLElement).indexOf('Constructor') > 0;  
-    //  toon.style.height = isSafari ? "20vw" : "10vw";
-    //  toon.style.width = isSafari ? "20vw" : "10vw";
+    //   toon.style.display = "none";
+      /*
+     let isSafari = Object.prototype.toString.call(window.HTMLElement).indexOf('Constructor') > 0;
+        toon.style.height = isSafari ? "20vw" : "10vw";
+        toon.style.width = isSafari ? "20vw" : "10vw";     */
 
       toon.addEventListener("pointerdown", pointerDown, false);
 
       animate();
-    //  startOrbitController();
+      startOrbitController();
     }   // einde init
 
     function maakMenu() {
       let menu;
-
       menu = document.getElementById("menu");
       if (isTouchDevice())
-        menu.innerHTML = leesMenuTekst() + "Building Head from more then 200 blocks.";
+        menu.innerHTML = leesMenuTekst() + "Building Head with different sizes. From more then 200 blocks.";
       else
-        menu.innerHTML = leesMenuTekst() + "Building Head from more then 200 blocks.";
+        menu.innerHTML = leesMenuTekst() + "Building Head with different sizes. From more then 200 blocks.";
 
       kleurActiveLink();
     }
@@ -155,11 +153,13 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(window.devicePixelRatio);
       document.body.appendChild(renderer.domElement);
-    //   container.appendChild(renderer.domElement);      			
+      //   container.appendChild(renderer.domElement);      			
     }
 
     function render() {
-      stats.update();
+      if (showCPU)
+        stats.update();
+
       if (groepDuo != null && mode != 0)
         groepDuo.rotation.y += 0.005;
 
@@ -171,47 +171,23 @@
             pieces[pieceNummer].rotation.y = 0;
 
             pieceNummer = pieceNummer + 1;
+            toon.innerHTML = "<p> " + "scale: " + schaal + "x " + "<br>Block: " + pieceNummer + " / " + aantalCubes + " </p>";              
           }
         }
         //   else pieceNummer++;
         if (pieceNummer > aantalCubes - 1) {
           pieceNummer = 0;
-          schaal = schaal * 2;  // label[mode] 
-          toon.innerHTML = "<p> " + "scale: " + schaal + "x </p>";
+          schaal = schaal * 2;  // label[mode] ;
+
           if (schaal > 4) {
             schaal = 0.5;
-            toon.innerHTML = "<p> " + "scale: " + schaal + "x </p>";
           }
+          maakTekst("Lego blocks, building a head. Schaal: " + schaal);                  
         }
       }
 
       //   console.log("Richting: " + richting); 
-      /*
-      if (richting == 0)  ;
-      {        
-        if (toonOnce)
-          // toonGroepKop();
-          toonRandomKop(cellYCenter);
-      } 
-      else if (richting == 1) {
-        toonOnce = true;
-        translateToNormal();
-      }
-      else if (richting == 2) ;
 
-      {
-        if (toonOnce)
-          //   toonRandomKop(cellYCenter);
-          toonGroepKop();
-      }   
-      else if (richting == 3) {
-        toonOnce = true;
-        translateToRandom();
-        //  alert("translateToRandom()"); 
-      }
-      else
-        console.log("Foutje, doe niks");
-*/
       renderer.render(scene, camera);
 
     }  // end render(); 
@@ -368,8 +344,9 @@
       //  console.log(">> cellYCenter: " + cellYCenter);
       toonGroepKop();  // OK
       // toonRandomKop(cellYCenter);
-      maakTekst("Lego blocks building a head....");
-      document.getElementById("toon").removeAttribute("hidden");      
+      maakTekst("Lego blocks, building a head. Schaal: " + schaal);
+      document.getElementById("toon").removeAttribute("hidden");
+      pointerDown();
 
     };   // end splitsKop; 
 
@@ -384,9 +361,6 @@
         //  if (k % 50 == 0)
         //  console.log("k: " + k + "  pieces[k].position.y: " + pieces[k].position.y);
 
-        //  toonOnce = false;
-
-        //https://javascript.plainenglish.io/get-object-position-in-a-three-js-scene-dynamically-fcc355edfbad 
       }  // end for k; 
 
       groepKop.position.x = -15;
@@ -410,67 +384,8 @@
       groepRandom.position.y = 0;
       scene.add(groepRandom);
 
-      toonOnce = false;
     }
 
-    function translateToNormal() {
-      let speed = 1;
-      let verschil = 1000;
-
-      pieces[nummer].position.x = pieces[nummer].position.x + (vertices[nummer].x - pieces[nummer].position.x) / speed;
-      pieces[nummer].position.y = pieces[nummer].position.y + (vertices[nummer].y - pieces[nummer].position.y) / speed;
-      pieces[nummer].position.z = pieces[nummer].position.z + (vertices[nummer].z - pieces[nummer].position.z) / speed;
-
-      verschil = pieces[nummer].position.x - vertices[nummer].x;
-      verschil = verschil.toFixed(2);
-
-      if (verschil < 0.2 && verschil > -0.2) {
-        pieces[nummer].position.x = pieces[nummer].position.x - 30;
-        nummer++;
-        //  if (nummer > aantalCubes - 1){
-        if (nummer > pieces.length - 1) {
-          nummer = 0;
-          //  richting = 0;
-        }
-        if (nummer % 10 == 0)
-          console.log("translateToNormal \n Nummer: " + nummer + "/" + aantalCubes + " verschil bijna nul: " + verschil);
-      }
-
-      //   console.log("pieces[nummer].position.x - vertices[nummer].x: \n" + pieces[nummer].position.x + " - " + vertices[nummer].x);
-      //    console.log("nummer: " + nummer + "  verschil: " + verschil) ;
-
-    }
-
-    function translateToRandom() {
-      let speed = 1;
-      let verschil = 1000;
-
-      // pieces[nummer].position.set(vertices[nummer].x, vertices[nummer].y, vertices[nummer].z);
-      pieces[nummer].position.x = pieces[nummer].position.x + (verticesR[nummer].x - pieces[nummer].position.x) / speed;
-      pieces[nummer].position.y = pieces[nummer].position.y + (verticesR[nummer].y - pieces[nummer].position.y) / speed;
-      pieces[nummer].position.z = pieces[nummer].position.z + (verticesR[nummer].z - pieces[nummer].position.z) / speed;
-
-      verschil = pieces[nummer].position.x - vertices[nummer].x;
-      verschil = verschil.toFixed(2);
-
-      if (verschil < 0.2 && verschil > -0.2) {
-        pieces[nummer].position.x = pieces[nummer].position.x - 30;
-        nummer++;
-
-        if (nummer > (pieces.length - 1)) {
-          nummer = 0;
-          //  richting = 0;
-          pointerDown();
-        }
-        console.log("translateToRandom \n Nummer: " + nummer + "/" + aantalCubes + "\t verschil bijna nul: " + verschil);
-      }
-
-      //   console.log("pieces[nummer].position.x - vertices[nummer].x: \n" + pieces[nummer].position.x + " - " + vertices[nummer].x);
-      //    console.log("nummer: " + nummer + "  verschil: " + verschil) ;
-
-
-
-    }
 
     function startOrbitController() {
       controls = new OrbitControls(camera, renderer.domElement);
@@ -539,14 +454,14 @@
     }
 
     function maakScene() {
-      
-    /*
-      renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setPixelRatio(window.devicePixelRatio);
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setAnimationLoop(animate);
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      //		document.body.appendChild(renderer.domElement);  */   
+
+      /*
+        renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setAnimationLoop(animate);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        //		document.body.appendChild(renderer.domElement);  */
 
 
       camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 2000);
@@ -566,7 +481,7 @@
         richting = 0
       else if (mode == +1)
         richting = +1;
-
+      /*******************  stijl aanpassen:    ***************/
       if (richting == +1) {
         toon.style.backgroundColor = "Green";
         toon.style.borderColor = "Yellow";
@@ -574,15 +489,11 @@
       }
 
       else if (richting == 0) {
-        toon.style.backgroundColor = "blue";
+        toon.style.backgroundColor = "grey";
         toon.style.borderColor = "CornflowerBlue";
         toon.style.color = "yellow";
       }
-      else {
-        toon.style.backgroundColor = "blue";
-        toon.style.borderColor = "Yellow";
-        toon.style.color = "yellow";
-      }
+
       mode++;
       if (mode > 1)
         mode = 0;
