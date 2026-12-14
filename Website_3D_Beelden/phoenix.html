@@ -61,7 +61,7 @@
     let aantalCubes = 0; // aantalCubes
 
     let controls;
-    let mess = "Phoenix........";
+      let mess = "Waiting \n for \n Phoenix \n Build fromblocks \n .............";
     let textMesh = null;
     let k = 0; let n = 0;
     let richting = 1;
@@ -69,11 +69,11 @@
 
     init();
 
-    function init() {
-      maakMenu();
+    function init() {      
+      maakMenu();    
       maakScene();
       maakBelichting();
-      maakTekst(mess);
+      maakTekst(mess);      
 
       laadModelAsync();
 
@@ -101,13 +101,9 @@
         menu.innerHTML = leesMenuTekst() + "Use mouse to rotate, start/stop. Wheel to zoom. Or arrow keys 2move. ";
 
       kleurActiveLink();
-
-      //	container = document.createElement('div');
-      //	document.body.appendChild(container);
     }
 
     function myRenderer() {
-      //	renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer = new THREE.WebGLRenderer({ alpha: true }); // transparant.  
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(window.devicePixelRatio);
@@ -138,8 +134,7 @@
         }
         //  ringNummer = 1 ; 
         ringen[ringNummer].rotation.y += (Math.PI * 0.02 * rot * richting);
-        //  ringen[ringNummer].rotation.y = (ringen[ringNummer].rotation.y).toFixed(2);     
-
+        //  ringen[ringNummer].rotation.y = (ringen[ringNummer].rotation.y).toFixed(2);        
         renderer.render(scene, camera);
       }
     }  // end render(); 
@@ -167,7 +162,7 @@
       const directionalLight2 = new THREE.DirectionalLight(0xffffff, intensity); // 20 te veel licht, geen kleur meer.
       directionalLight2.position.set(-1, 1, 1);
       directionalLight2.target.position.set(0, 0, 0);
-    //  scene.add(directionalLight2);
+      scene.add(directionalLight2);
     }
 
     async function laadModelAsync() {
@@ -179,7 +174,7 @@
 
       kop = gltf.scene.children[0];
       //  kop.scale.multiplyScalar(1);  // 50 
-      kop.rotation.z = 0.5;  //  *Math(PI); 
+      kop.rotation.z = 0.5;  //  *Math(PI);
 
       splitsKop();
       toonKop();
@@ -308,7 +303,7 @@
       }   // end for z
       console.log(">> aantal boxes: " + aantalCubes);
       console.log(">> cellYCenter: " + cellYCenter);
-
+      maakTekst("Phoenix, build from " + + aantalCubes + " blocks." ); 
 
     };   // end splitsKop; 
 
@@ -338,7 +333,6 @@
       if (textMesh != null) {
         scene.remove(textMesh);
       }
-      scene.remove(textMesh);
 
       const loader = new FontLoader();
       let font = undefined,
@@ -380,8 +374,8 @@
     }
 
     function maakScene() {
-      container = document.createElement('div');
-      document.body.appendChild(container);
+/*      container = document.createElement('div');
+      document.body.appendChild(container);   */
 
       camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 2000);
       camera.position.z = 120;

@@ -26,6 +26,7 @@
       position: absolute;
       right: 15%;
       top: 85%;
+      height: 15%;
       padding: 20px;
       text-align: center;
       /* display:  inline-block;   */
@@ -59,7 +60,8 @@
 <body>
   <div id="menu">
   </div>
-  <button type="button" hidden id="toon" class="unselectable" title="building HEAD with different scale of cubes."> pause/play.</button>
+  <button type="button" hidden id="toon" class="unselectable" title="building HEAD with different scale of cubes.">
+    pause/play.</button>
 
   <script type="importmap">
 			{
@@ -92,7 +94,7 @@
     let groepDuo;
     const pieces = [];
     const label = ["playing", "paused"];
-    let mode = 1; 
+    let mode = 1;
     let toon;
     let cellYCenter;
     let aantalCubes = 0; // aantalCubes
@@ -117,14 +119,14 @@
       maakScene();
       maakBelichting();
       maakTekst(mess);
-      if (showCPU)  toonCPU();
+      if (showCPU) toonCPU();
 
       laadModelAsync();
 
       myRenderer();
       window.addEventListener('resize', onWindowResize);
       toon = document.getElementById('toon');
-    //   toon.style.display = "none";
+      //   toon.style.display = "none";
       /*
      let isSafari = Object.prototype.toString.call(window.HTMLElement).indexOf('Constructor') > 0;
         toon.style.height = isSafari ? "20vw" : "10vw";
@@ -148,12 +150,10 @@
     }
 
     function myRenderer() {
-      //	renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer = new THREE.WebGLRenderer({ alpha: true }); // transparant.  
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(window.devicePixelRatio);
       document.body.appendChild(renderer.domElement);
-      //   container.appendChild(renderer.domElement);      			
     }
 
     function render() {
@@ -171,7 +171,7 @@
             pieces[pieceNummer].rotation.y = 0;
 
             pieceNummer = pieceNummer + 1;
-            toon.innerHTML = "<p> " + "scale: " + schaal + "x " + "<br>Block: " + pieceNummer + " / " + aantalCubes + " </p>";              
+            toon.innerHTML = "<p> " + "scale: " + schaal + "x " + "<br>Block: " + pieceNummer + " / " + aantalCubes + " </p>";
           }
         }
         //   else pieceNummer++;
@@ -182,12 +182,11 @@
           if (schaal > 4) {
             schaal = 0.5;
           }
-          maakTekst("Lego blocks, building a head. Schaal: " + schaal);                  
+          maakTekst("Lego blocks, building a head. Schaal: " + schaal);
         }
       }
 
       //   console.log("Richting: " + richting); 
-
       renderer.render(scene, camera);
 
     }  // end render(); 
@@ -412,7 +411,6 @@
       if (textMesh != null) {
         scene.remove(textMesh);
       }
-      scene.remove(textMesh);
 
       const loader = new FontLoader();
       let font = undefined,
@@ -455,24 +453,13 @@
 
     function maakScene() {
 
-      /*
-        renderer = new THREE.WebGLRenderer({ antialias: true });
-        renderer.setPixelRatio(window.devicePixelRatio);
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setAnimationLoop(animate);
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        //		document.body.appendChild(renderer.domElement);  */
-
-
       camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 2000);
       camera.position.z = 100;
 
       // scene
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0xaaaaaa);
-
       scene.add(camera);
-
     }
 
     function pointerDown() {
