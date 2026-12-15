@@ -130,7 +130,8 @@
       /*
      let isSafari = Object.prototype.toString.call(window.HTMLElement).indexOf('Constructor') > 0;
         toon.style.height = isSafari ? "20vw" : "10vw";
-        toon.style.width = isSafari ? "20vw" : "10vw";     */
+        toon.style.width = isSafari ? "20vw" : "10vw";     
+      */
 
       toon.addEventListener("pointerdown", pointerDown, false);
 
@@ -165,7 +166,10 @@
 
       if (pieces[pieceNummer] != null && mode != 1) {
         {
-          pieces[pieceNummer].rotation.y += 0.1 * 1;
+          if (pieceNummer > 10)
+              pieces[pieceNummer].rotation.y += 6.3; // 0.1
+         else
+         pieces[pieceNummer].rotation.y += 0.1 // 0.1            
           pieces[pieceNummer].scale.set(schaal, schaal, schaal);
           if (pieces[pieceNummer].rotation.y > 6.28) {
             pieces[pieceNummer].rotation.y = 0;
@@ -452,10 +456,8 @@
     }
 
     function maakScene() {
-
       camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 2000);
       camera.position.z = 100;
-
       // scene
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0xaaaaaa);

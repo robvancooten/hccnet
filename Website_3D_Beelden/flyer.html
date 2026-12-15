@@ -114,14 +114,6 @@
             positioneerPalen();
             positioneerPointLights();
 
-            function positioneerPointLights() {
-                for (let k = 0; k < 4; k++) {
-                    pointLights[k].position.x = paal[k].position.x;
-                    pointLights[k].position.y = paal[k].position.y + 100; // + shiftY;
-                    pointLights[k].position.z = paal[k].position.z;  // + shiftZ;
-                }
-            }
-
             leesModellen();
 
             for (let k = 0; k < 4; k++) {
@@ -140,6 +132,14 @@
         }   // einde init
 
         /*****************    funkties    *********************/
+            function positioneerPointLights() {
+                for (let k = 0; k < 4; k++) {
+                    pointLights[k].position.x = paal[k].position.x;
+                    pointLights[k].position.y = paal[k].position.y + 100; // + shiftY;
+                    pointLights[k].position.z = paal[k].position.z;  // + shiftZ;
+                }
+            }
+
         function showhideLampen() {
             //    alert("onoff: " + onoff);
             for (let k = 0; k < 4; k++) {

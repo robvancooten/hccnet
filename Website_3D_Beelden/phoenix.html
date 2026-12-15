@@ -52,7 +52,6 @@
     import { FontLoader } from './jsm/loaders/FontLoader.js';
     import { TextGeometry } from './jsm/geometries/TextGeometry.js';
 
-    let container;
     let camera, scene, renderer;
     let kop;
     let groepDuo;
@@ -61,7 +60,7 @@
     let aantalCubes = 0; // aantalCubes
 
     let controls;
-      let mess = "Waiting \n for \n Phoenix \n Build fromblocks \n .............";
+      let mess = "Waiting \n for \n Phoenix \n Build from blocks \n .............";
     let textMesh = null;
     let k = 0; let n = 0;
     let richting = 1;
@@ -113,30 +112,8 @@
     function render() {
       if (groepDuo != null)
         groepDuo.rotation.y += 0.02 * rot * richting;
-
-      if (ringen[ringNummer] != null) {
-
-
-        if (ringen[ringNummer].rotation.y > 1.3)
-          rot = -1;
-        if (ringen[ringNummer].rotation.y < -1.3)
-          rot = +1;
-
-        //  ringen[ringNummer].rotation.y =  (parseFloat(ringen[ringNummer].rotation.y).toFixed(2)); 
-
-        if (ringen[ringNummer].rotation.y < 0.1 && ringen[ringNummer].rotation.y > -0.1 && rot == 1) {
-          ringNummer++;
-
-          if (ringNummer == ringen.length)
-            ringNummer = 1;
-
-          ringen[ringNummer].rotation.y += (Math.PI * 0.02 * rot);
-        }
-        //  ringNummer = 1 ; 
-        ringen[ringNummer].rotation.y += (Math.PI * 0.02 * rot * richting);
-        //  ringen[ringNummer].rotation.y = (ringen[ringNummer].rotation.y).toFixed(2);        
-        renderer.render(scene, camera);
-      }
+        
+        renderer.render(scene, camera);      
     }  // end render(); 
 
     function onWindowResize() {
@@ -153,7 +130,7 @@
     function maakBelichting() {
       let intensity = 5;
       let ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
-      //  scene.add(ambientLight);
+      scene.add(ambientLight);
 
       const directionalLight = new THREE.DirectionalLight(0xffffff, intensity); // 20 te veel licht, geen kleur meer.
       directionalLight.position.set(0, 1, 1);
@@ -177,10 +154,10 @@
       kop.rotation.z = 0.5;  //  *Math(PI);
 
       splitsKop();
-      toonKop();
+      toonDuoKop();
     }
 
-    function toonKop() {
+    function toonDuoKop() {
       const s = 0.5;
       kop.scale.set(s, s, s);
 
@@ -192,7 +169,7 @@
       groepDuo = new THREE.Group();
       groepDuo.add(clone);
       groepDuo.add(kop);
-      groepDuo.position.y = -30;
+      groepDuo.position.y = -40;
       //   scene.add(kop);
       scene.add(groepDuo);
 
@@ -204,11 +181,7 @@
       }
       kop.position.y = 0;
       const mesh = kop.getObjectByProperty("isMesh", true);
-
-      if (!mesh) throw new Error("No mesh found")
-      //  else
-      //  console.log("OK,  Mesh gevonden");
-
+      if (!mesh) throw new Error("No mesh found"); 
       mesh.updateWorldMatrix(true, false);
 
       // Put source geometry in world coordinates so the boxes use the same space.
@@ -374,9 +347,6 @@
     }
 
     function maakScene() {
-/*      container = document.createElement('div');
-      document.body.appendChild(container);   */
-
       camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 2000);
       camera.position.z = 120;
 
