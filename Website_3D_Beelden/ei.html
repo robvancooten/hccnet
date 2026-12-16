@@ -16,7 +16,7 @@
     <link rel="shortcut icon" href="./images/ernie.ico">
 
     <style>
-        #reset {
+        #resetBtn {
             position: absolute;
             right: 10%;
             top: 85%;
@@ -68,7 +68,7 @@
 
 
     <div>
-        <button type="button" id="reset"> Reset.</button>
+        <button type="button" id="resetBtn"> Reset.</button>
     </div>
 
     <pre id="codeBlock">
@@ -109,6 +109,7 @@
 
         let textMesh;
         let geboren = false;
+        let resetBtn;
 
         init();
         animate();
@@ -130,8 +131,9 @@
 
 
             window.addEventListener('resize', onWindowResize);
-            // document.getElementsByTagName("canvas")[0].addEventListener("pointerdown", pressingDown, false);
 
+            resetBtn = document.getElementById('resetBtn');
+            resetBtn.addEventListener("pointerdown", resetScene, false);
 
             startOrbitController();
 
@@ -391,10 +393,10 @@
 
         function maakButtons() {
             if (location.hostname === "localhost") {
-                const resetBtn = document.getElementById("reset");
+                const resetBtn = document.getElementById("resetBtn");
                 let html = '<button type="button" id="showCodeBtn">Show code</button>';
                 resetBtn.insertAdjacentHTML("afterend", html);
-                resetBtn.addEventListener("pointerdown", pressingDown, false);
+                //    resetBtn.addEventListener("pointerdown", resetScene, false);
 
                 document.getElementById("showCodeBtn").addEventListener("pointerdown", function () {
                     const block = document.getElementById("codeBlock");
@@ -402,14 +404,13 @@
                     //     alert("showCode"); 
                 });
             }
-
-            function pressingDown(e) {
-                //    alert("YES klik"); 
-                eiScale();
-                geboren = false;
-                maakTekst("");
-            }
         }
+        function resetScene() {
+            //   alert("YES klik");
+            eiScale();
+            geboren = false;
+            maakTekst("");
+        }        
     </script>
 </code>
 </pre>
