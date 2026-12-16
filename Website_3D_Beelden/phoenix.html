@@ -65,6 +65,7 @@
     let k = 0; let n = 0;
     let richting = 1;
     let rot = 1; let ringNummer = 1;
+    let sceneKleur = "999999";
 
     init();
 
@@ -84,6 +85,11 @@
           richting = 0;
         else
           richting = 1;
+        
+        if (scene.background.getHexString() === sceneKleur ) 
+          scene.background = new THREE.Color(0x333333);
+        else
+          scene.background = new THREE.Color(0x999999);
 
       }
       animate();
@@ -109,28 +115,26 @@
       document.body.appendChild(renderer.domElement);
     }
 
-    function render(){
+    function render() {
       if (groepDuo != null)
         groepDuo.rotation.y += 0.02 * richting;
 
-      if (ringen[ringNummer] != null) 
-        {  // ringelen. 
-          ringen[ringNummer].rotation.y += (Math.PI * 0.02 * rot * richting);
-          if (ringen[ringNummer].rotation.y > 1.3)
-            rot = -1;
-          if (ringen[ringNummer].rotation.y < -1.3)
-            rot = +1;
+      if (ringen[ringNummer] != null) {  // ringelen. 
+        ringen[ringNummer].rotation.y += (Math.PI * 0.02 * rot * richting);
+        if (ringen[ringNummer].rotation.y > 1.3)
+          rot = -1;
+        if (ringen[ringNummer].rotation.y < -1.3)
+          rot = +1;
 
-          if (ringen[ringNummer].rotation.y < 0.1 && ringen[ringNummer].rotation.y > -0.1 && rot == 1) 
-          {
-            ringNummer++;
-            if (ringNummer == (ringen.length-1) )
-              ringNummer = 1;
-          }  // einde reset draaien.
-        } // einde ringelen.
+        if (ringen[ringNummer].rotation.y < 0.1 && ringen[ringNummer].rotation.y > -0.1 && rot == 1) {
+          ringNummer++;
+          if (ringNummer == (ringen.length - 1))
+            ringNummer = 1;
+        }  // einde reset draaien.
+      } // einde ringelen.
 
-        //  console.log("ring rotatie: ") + (ringen[ringNummer].rotation.y).toFixed(2);     
-        renderer.render(scene, camera);
+      //  console.log("ring rotatie: ") + (ringen[ringNummer].rotation.y).toFixed(2);     
+      renderer.render(scene, camera);
     }  // end render(); 
 
     function onWindowResize() {

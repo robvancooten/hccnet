@@ -9,7 +9,7 @@
         -->
     <meta name="author" content=" Rob van Cooten. Waalre. ">
     <meta name="keywords" content="3D models, Threejs, Ceramics">
-    <!--  https://sourceforge.net/projects/three-js.mirror/  -->
+    <!--  http://localhost/www/hccnet/Website_3D_Beelden/ei.html?menu_keuze=0&link_nummer=1  -->
     <meta name="description" content="Showing all kinds of ways to show ceramics heads using ThreeJS.">
     <link type="text/css" rel="stylesheet" href="css/main.css">
     <link type="text/css" rel="stylesheet" href="css/menu.css">
@@ -109,7 +109,6 @@
 
         let textMesh;
         let geboren = false;
-        let resetBtn;
 
         init();
         animate();
@@ -131,9 +130,6 @@
 
 
             window.addEventListener('resize', onWindowResize);
-
-            resetBtn = document.getElementById('resetBtn');
-            resetBtn.addEventListener("pointerdown", resetScene, false);
 
             startOrbitController();
 
@@ -392,11 +388,13 @@
         }
 
         function maakButtons() {
+            let resetBtn;
+            resetBtn = document.getElementById('resetBtn');
+            resetBtn.addEventListener("pointerdown", resetScene, false);
+
             if (location.hostname === "localhost") {
-                const resetBtn = document.getElementById("resetBtn");
                 let html = '<button type="button" id="showCodeBtn">Show code</button>';
                 resetBtn.insertAdjacentHTML("afterend", html);
-                //    resetBtn.addEventListener("pointerdown", resetScene, false);
 
                 document.getElementById("showCodeBtn").addEventListener("pointerdown", function () {
                     const block = document.getElementById("codeBlock");
@@ -404,13 +402,19 @@
                     //     alert("showCode"); 
                 });
             }
+            function resetScene() {
+                //   alert("YES klik");
+                eiScale();
+                geboren = false;
+                maakTekst("");
+                //     console.log("Scene reset" + scene.background.getHexString() );
+                if (scene.background.getHexString() === "003300")
+                    scene.background = new THREE.Color(0x005500);
+                else
+                    scene.background = new THREE.Color(0x003300);
+            }
         }
-        function resetScene() {
-            //   alert("YES klik");
-            eiScale();
-            geboren = false;
-            maakTekst("");
-        }        
+
     </script>
 </code>
 </pre>
