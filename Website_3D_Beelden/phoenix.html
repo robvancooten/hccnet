@@ -63,9 +63,9 @@
     let mess = "Waiting \n for \n Phoenix \n Build from blocks \n .............";
     let textMesh = null;
     let k = 0; let n = 0;
-    let richting = 1;
+    let richting = 1; let move = 1;
     let rot = 1; let ringNummer = 1;
-    let sceneKleur = "999999";
+    let sceneKleur = 0x999999;
 
     init();
 
@@ -80,18 +80,7 @@
       myRenderer();
       window.addEventListener('resize', onWindowResize);
       document.body.addEventListener("pointerdown", beweegReverse, false);
-      function beweegReverse() {
-        if (richting === 1)
-          richting = 0;
-        else
-          richting = 1;
-        
-        if (scene.background.getHexString() === sceneKleur ) 
-          scene.background = new THREE.Color(0x333333);
-        else
-          scene.background = new THREE.Color(0x999999);
 
-      }
       animate();
       startOrbitController();
     }   // einde init
@@ -108,6 +97,19 @@
       kleurActiveLink();
     }
 
+    function beweegReverse() {
+      if (richting === 1) {
+        richting = -1;
+        move = 0;
+        scene.background = new THREE.Color(0x333333);
+      }
+      else {
+        richting = 1;
+        move = 1;
+        scene.background = new THREE.Color(sceneKleur);
+      }
+    }
+
     function myRenderer() {
       renderer = new THREE.WebGLRenderer({ alpha: true }); // transparant.  
       renderer.setSize(window.innerWidth, window.innerHeight);
@@ -119,23 +121,26 @@
       if (groepDuo != null)
         groepDuo.rotation.y += 0.02 * richting;
 
-      if (ringen[ringNummer] != null) {  // ringelen. 
-        ringen[ringNummer].rotation.y += (Math.PI * 0.02 * rot * richting);
-        if (ringen[ringNummer].rotation.y > 1.3)
-          rot = -1;
-        if (ringen[ringNummer].rotation.y < -1.3)
-          rot = +1;
-
-        if (ringen[ringNummer].rotation.y < 0.1 && ringen[ringNummer].rotation.y > -0.1 && rot == 1) {
-          ringNummer++;
-          if (ringNummer == (ringen.length - 1))
-            ringNummer = 1;
-        }  // einde reset draaien.
-      } // einde ringelen.
-
-      //  console.log("ring rotatie: ") + (ringen[ringNummer].rotation.y).toFixed(2);     
+      if (ringen[ringNummer] != null)
+        roteerRingen();
+  
       renderer.render(scene, camera);
     }  // end render(); 
+
+    function roteerRingen() {
+      // ringelen. 
+      ringen[ringNummer].rotation.y += (Math.PI * 0.02 * rot * move);
+      if (ringen[ringNummer].rotation.y > 1.3)
+        rot = -1;
+      if (ringen[ringNummer].rotation.y < -1.3)
+        rot = +1;
+
+      if (ringen[ringNummer].rotation.y < 0.1 && ringen[ringNummer].rotation.y > -0.1 && rot == 1) {
+        ringNummer++;
+        if (ringNummer == (ringen.length - 1))
+          ringNummer = 1;
+      }  // einde reset draaien.
+    } // einde ringelen.
 
     function onWindowResize() {
       camera.aspect = window.innerWidth / window.innerHeight;
@@ -284,10 +289,8 @@
                   scene.add(pieceClone);
                 }
               }
-
               aantalCubes++;
             }
-
             box.geometry.dispose();
             box.material.dispose();
           }  // end for x
@@ -298,9 +301,7 @@
       console.log(">> aantal boxes: " + aantalCubes);
       console.log(">> cellYCenter: " + cellYCenter);
       maakTekst("Phoenix, build from " + + aantalCubes + " blocks.");
-
     };   // end splitsKop; 
-
 
     function startOrbitController() {
       controls = new OrbitControls(camera, renderer.domElement);
@@ -309,18 +310,15 @@
       //	controls.enableDamping = true; // an animation loop is required when either damping or auto-rotation are enabled
       //		controls.dampingFactor = 0.05;
 
-      controls.minPolarAngle = Math.PI * 0.35;     // tilt. , x as.
+      controls.minPolarAngle = Math.PI * 0.25;     // tilt. , x as.
       controls.maxPolarAngle = Math.PI * 0.6;
 
-      controls.minAzimuthAngle = -Math.PI * 100 * 0.25;      // rot y as.
-      controls.maxAzimuthAngle = +Math.PI * 100 * 0.4;
+      controls.minAzimuthAngle = -Math.PI * 1 * 0.5;      // rot y as.
+      controls.maxAzimuthAngle = +Math.PI * 1 * 0.5;
 
       //controls.target.set(0, 10, 0);
       controls.minDistance = 20.0;
       controls.maxDistance = 400.0;
-
-      //	controls.autoRotate = true;
-      //	controls.autoRotateSpeed =2 ; 
     }
 
     function maakTekst(mess) {

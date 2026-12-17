@@ -108,6 +108,7 @@
         const radius = 20;
 
         let textMesh;
+        let sceneKleur = 0x003300;
         let geboren = false;
 
         init();
@@ -154,7 +155,7 @@
 
             // scene
             scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x003300);
+            scene.background = new THREE.Color(sceneKleur);
             scene.add(camera);
         }  // einde maakScene
 
@@ -408,10 +409,10 @@
                 geboren = false;
                 maakTekst("");
                 //     console.log("Scene reset" + scene.background.getHexString() );
-                if (scene.background.getHexString() === "003300")
+                if (scene.background.getHexString() === sceneKleur) 
                     scene.background = new THREE.Color(0x005500);
                 else
-                    scene.background = new THREE.Color(0x003300);
+                    scene.background = new THREE.Color(sceneKleur);
             }
         }
 
