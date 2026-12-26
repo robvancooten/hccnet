@@ -13,6 +13,19 @@ import { color, fog, float, positionWorld, triNoise3D, positionView, normalWorld
 
 jquery-latest.min.js geeft NIET de nieuwste. 
 
+vector3D: new THREE.Vector3: 
+const dummy = new THREE.Object3D();
+points.forEach((point, i) => {
+    dummy.position.copy(point);
+})
+      for (let i = 0; i < pieces.length; i++) {
+        verticesR.push(new THREE.Vector3(
+          Math.random() * cellYCenter - 30,
+          Math.random() * cellYCenter,
+          Math.random() * cellYCenter
+        ) );
+      }  // einde for
+
 let container;  
 maakScene()
             container = document.createElement('div');

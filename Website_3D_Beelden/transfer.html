@@ -8,7 +8,8 @@
 		<meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
 		-->
   <meta name="author" content=" Rob van Cooten. Waalre. ">
-  <!--   http://localhost/www/hccnet/Website_3D_Beelden/transfer.html   
+  <!--  
+     http://localhost/www/hccnet/Website_3D_Beelden/transfer.html   
      https://javascript.plainenglish.io/get-object-position-in-a-three-js-scene-dynamically-fcc355edfbad
      -->
   <meta name="keywords" content="3D models, Threejs, Ceramics">
@@ -26,7 +27,7 @@
       position: absolute;
       right: 15%;
       top: 85%;
-          /* height: 10%;   
+      /* height: 10%;   
           width: 10%;  /* 10vw;   */
       padding: 20px;
       text-align: center;
@@ -61,7 +62,9 @@
 <body>
   <div id="menu">
   </div>
-  <button type="button" hidden id="toon" class="unselectable" title="building HEAD with different scale of cubes."> pause/play.</button>
+  <button type="button" hidden id="toon" class="unselectable"
+    title="Transfering blocks from HEAD to RANDOM and vice versa.">
+    pause/play.</button>
 
   <script type="importmap">
 			{
@@ -93,8 +96,8 @@
     let kop;
     let groepDuo;
     const pieces = [];
-    const label = ["playing", "paused"];
-    let mode = 1;  // 0=play, 1=pause, 2=reverse, 3=pause
+    const label = ["Ready", "playing", "Ready", "reverse"];
+    let mode = 0;  // 0=play, 1=pause, 2=reverse, 3=pause
     let toon;
     let cellYCenter;
     let aantalCubes = 0; // aantalCubes
@@ -102,14 +105,14 @@
     const vertices = []; const verticesR = [];
 
     let controls;
-    let mess = "Waiting \n for \n dividing head in \n blocks \n .............";
+    let mess = "Waiting \n for \n dividing \n head \n in \n blocks \n .............";
     let textMesh = null;
     let k = 0; let n = 0;
     let richting = 0;
-    let rot = 1; let ringNummer = 1; let nummer = 0;
+    let rot = 1; let ringNummer = 1;
     let schaal = 2;
     let pieceNummer = 0;
-    let toonOnce = true;
+
     let showCPU = false;
     let stats;
 
@@ -129,7 +132,7 @@
 
       window.addEventListener('resize', onWindowResize);
       toon = document.getElementById('toon');
-    //   toon.style.display = "none";
+      //   toon.style.display = "none";
       /*
      let isSafari = Object.prototype.toString.call(window.HTMLElement).indexOf('Constructor') > 0;
         toon.style.height = isSafari ? "20vw" : "10vw";
@@ -138,7 +141,7 @@
       toon.addEventListener("pointerdown", pointerDown, false);
 
       animate();
-      //  startOrbitController();
+      startOrbitController();
     }   // einde init
 
     function maakMenu() {
@@ -166,58 +169,26 @@
       if (showCPU)
         stats.update();
 
-      if (groepDuo != null && mode != 0)
-        groepDuo.rotation.y += 0.005;
-
-      if (pieces[pieceNummer] != null && mode != 1) {
-        {
-          pieces[pieceNummer].rotation.y += 0.1 * 1;
-          pieces[pieceNummer].scale.set(schaal, schaal, schaal);
-          if (pieces[pieceNummer].rotation.y > 6.28) {
-            pieces[pieceNummer].rotation.y = 0;
-
-            pieceNummer = pieceNummer + 1;
-          }
-        }
-        //   else pieceNummer++;
-        if (pieceNummer > aantalCubes - 1) {
-          pieceNummer = 0;
-          schaal = schaal * 2;  // label[mode] 
-          toon.innerHTML = "<p> " + "scale: " + schaal + "x </p>";
-          if (schaal > 4) {
-            schaal = 0.5;
-            toon.innerHTML = "<p> " + "scale: " + schaal + "x </p>";
-          }
-        }
-      }
+      if (groepDuo != null)
+        groepDuo.rotation.y += 0.005 * richting;
 
       //   console.log("Richting: " + richting); 
-      /*
-      if (richting == 0)  ;
-      {        
-        if (toonOnce)
-          // toonGroepKop();
-          toonRandomKop(cellYCenter);
-      } 
-      else if (richting == 1) {
-        toonOnce = true;
+
+      if (mode == 0) {
+        ;
+        //   maakRandomVertices(cellYCenter);
+      }
+      else if (mode == 1) {
         translateToNormal();
       }
-      else if (richting == 2) ;
-
-      {
-        if (toonOnce)
-          //   toonRandomKop(cellYCenter);
-          toonGroepKop();
-      }   
-      else if (richting == 3) {
-        toonOnce = true;
+      else if (mode == 2) {
+        ;
+      }
+      else if (mode == 3 && pieces[pieceNummer] != null) {
         translateToRandom();
         //  alert("translateToRandom()"); 
       }
-      else
-        console.log("Foutje, doe niks");
-*/
+
       renderer.render(scene, camera);
 
     }  // end render(); 
@@ -263,7 +234,6 @@
 
       splitsKop();
       toonDuoKoppen();
-
     }
 
     function toonDuoKoppen() {
@@ -288,9 +258,10 @@
 
       if (!mesh) throw new Error("No mesh found")
 
+      //   mesh.position.x+=15; 
+      // Put source geometry in world coordinates so the boxes use the same space.
       mesh.updateWorldMatrix(true, false);
 
-      // Put source geometry in world coordinates so the boxes use the same space.
       const sourceGeometry = mesh.geometry.clone();
       sourceGeometry.applyMatrix4(mesh.matrixWorld);
 
@@ -310,7 +281,7 @@
       cellYCenter = (bounds.max.y - bounds.min.y) / (2 * cellSize);
       cellYCenter = Math.floor(cellYCenter);
 
-      let shift = 0.2;   // 0.1,  2,  boxes iets gescheiden tonen. 
+      let shift = 0.1;   // 0.1,  2,  boxes iets gescheiden tonen. 
       /*****    x      ****/
       for (let x = bounds.min.x; x < bounds.max.x; x += cellSize) {
         cellX++;
@@ -332,13 +303,12 @@
               new THREE.MeshBasicMaterial()
             );
 
-            box.position.set(x + cellSize / 2 + deltaX, y + cellSize / 2 + deltaY, z + cellSize / 2 + deltaZ);
+            box.position.set(x + cellSize / 2 + deltaX, y + cellSize / 2 + deltaY - 15, z + cellSize / 2 + deltaZ);
             box.updateMatrixWorld(true);
 
-            vertex.copy(box.position);
-            vertices.push(vertex);  // vreemd verticesR werkt dan niet....
-            let pos3 = box.position;
-            //      vertices.push(pos3);
+            // weer goed positioneren voor intersectie: 
+            box.position.set(x + cellSize / 2 + deltaX, y + cellSize / 2 + deltaY, z + cellSize / 2 + deltaZ);
+            box.updateMatrixWorld(true);
 
             const boxBrush = new Brush(box.geometry);
             boxBrush.position.copy(box.position);
@@ -349,18 +319,18 @@
             if (result.geometry.getAttribute("position").count > 0) {
               const piece = new THREE.Mesh(result.geometry, mesh.material);
 
-              if (cellY < 8) {
-                if ((cellY == 6 && cellX > 1) || (cellY != 6))  // in cellY==6 zitten twee corrupte cellen.                 
+          //    if (cellY < 8) {
+           //     if ((cellY == 6 && cellX > 1) || (cellY != 6))  // in cellY==6 zitten twee corrupte cellen.              
                 {
                   let pc = piece.clone();
                   pieces.push(pc);
-                  //  scene.add(pc);   // werkt 
-                  //    scene.add(pieces[aantalCubes]);    // werkt ook  
+                  // if (aantalCubes>3) 
+                  scene.add(pc);
+                  vertex.copy(box.position);
+                  vertices.push(vertex);
                   aantalCubes++;
                 }
-              }  // end if cellY < 8 
-
-
+             // }  // end if cellY < 8 
             }  // end if (result.geometry.getAttribute("position").count > 0)
 
             box.geometry.dispose();
@@ -370,113 +340,92 @@
         }   // end for y
         //  console.log(">> aantal boxes in y vlak: " + aantalCubes);
       }   // end for z
-      console.log("\n >> aantal boxes: " + aantalCubes + "\n");
+    //  console.log("\n >> aantal boxes: " + aantalCubes + "\n");
       //  console.log(">> cellYCenter: " + cellYCenter);
-      toonGroepKop();  // OK
-      // toonRandomKop(cellYCenter);
+
+      maakRandomVertices(cellYCenter);
+      toonRandomKop();
       maakTekst("Transfer random blocks to a head....");
       document.getElementById("toon").removeAttribute("hidden");
-      pointerDown();
+      //  pointerDown();
 
     };   // end splitsKop; 
 
-
-    function toonGroepKop() {
-      let groepKop = new THREE.Group();
-      for (let k = 0; k < aantalCubes; k++) {
-        pieces[k].position.set(vertices[k].x, vertices[k].y, vertices[k].z);  // ok
-        // pieces[k].position.copy(vertices[k]);  // ok       
-        groepKop.add(pieces[k]);
-
-        //  if (k % 50 == 0)
-        //  console.log("k: " + k + "  pieces[k].position.y: " + pieces[k].position.y);
-
-        //  toonOnce = false;
-
-        //https://javascript.plainenglish.io/get-object-position-in-a-three-js-scene-dynamically-fcc355edfbad 
-      }  // end for k; 
-
-      groepKop.position.x = -15;
-      groepKop.position.y = -15;
-      scene.add(groepKop);
-
-    }
-
-    function toonRandomKop(cellYCenter) {
+    function maakRandomVertices(cellYCenter) {
       let randomHoogte;
-      let groepRandom = new THREE.Group();
 
+      for (let i = 0; i < pieces.length; i++) {
+        verticesR.push(new THREE.Vector3(
+          Math.random() * cellYCenter - 30,
+          Math.random() * cellYCenter,
+          Math.random() * cellYCenter
+        ));
+      }  // einde for
+    }  // einde maakRandomVertices(cellYCenter
+
+    function toonRandomKop() {
+      // alert( pieces.length); 
       for (let k = 0; k < pieces.length; k++) {
-        randomHoogte = Math.floor(Math.random() * 1 * cellYCenter);
-
-        pieces[k].position.set(randomHoogte, randomHoogte, randomHoogte);
-        verticesR.push(pieces[k].position);
-        groepRandom.add(pieces[k]);
+        //    pieces[k].position.set(verticesR[k].x, verticesR[k].y, verticesR[k].z);  // ok
+        pieces[k].position.x = verticesR[k].x;
+        pieces[k].position.y = verticesR[k].y;
+        pieces[k].position.z = verticesR[k].z;
       }
-
-      groepRandom.position.y = 0;
-      scene.add(groepRandom);
-
-      toonOnce = false;
     }
 
     function translateToNormal() {
-      let speed = 1;
+      let speed = 10;
       let verschil = 1000;
 
-      pieces[nummer].position.x = pieces[nummer].position.x + (vertices[nummer].x - pieces[nummer].position.x) / speed;
-      pieces[nummer].position.y = pieces[nummer].position.y + (vertices[nummer].y - pieces[nummer].position.y) / speed;
-      pieces[nummer].position.z = pieces[nummer].position.z + (vertices[nummer].z - pieces[nummer].position.z) / speed;
+      if (pieceNummer > 10)
+        speed = 1;
 
-      verschil = pieces[nummer].position.x - vertices[nummer].x;
+      pieces[pieceNummer].position.x = pieces[pieceNummer].position.x + (vertices[pieceNummer].x - pieces[pieceNummer].position.x) / speed;
+      pieces[pieceNummer].position.y = pieces[pieceNummer].position.y + (vertices[pieceNummer].y - pieces[pieceNummer].position.y) / speed;
+      pieces[pieceNummer].position.z = pieces[pieceNummer].position.z + (vertices[pieceNummer].z - pieces[pieceNummer].position.z) / speed;
+
+      verschil = pieces[pieceNummer].position.x - vertices[pieceNummer].x;
       verschil = verschil.toFixed(2);
 
-      if (verschil < 0.2 && verschil > -0.2) {
-        pieces[nummer].position.x = pieces[nummer].position.x - 30;
-        nummer++;
-        //  if (nummer > aantalCubes - 1){
-        if (nummer > pieces.length - 1) {
-          nummer = 0;
-          //  richting = 0;
+      if (verschil < 0.2 && verschil > -0.2) {  // op positie. 
+        if (pieceNummer < pieces.length - 10) {
+          toon.innerHTML = "<p> " + label[mode] + " " + pieceNummer + "/" + pieces.length  + " </p>";
+          pieceNummer++;
         }
-        if (nummer % 10 == 0)
-          console.log("translateToNormal \n Nummer: " + nummer + "/" + aantalCubes + " verschil bijna nul: " + verschil);
-      }
-
-      //   console.log("pieces[nummer].position.x - vertices[nummer].x: \n" + pieces[nummer].position.x + " - " + vertices[nummer].x);
-      //    console.log("nummer: " + nummer + "  verschil: " + verschil) ;
-
-    }
+        else {
+          pointerDown();
+       //   console.log(" \n >> translateToNormal()");
+      //    alert(" \n >> translateToNormal klaar." + pieceNummer);
+        }    // einde reset 
+      }  // einde verschil  
+    }  // einde translateToNormal() 
 
     function translateToRandom() {
-      let speed = 1;
+      let speed = 10;
       let verschil = 1000;
 
-      // pieces[nummer].position.set(vertices[nummer].x, vertices[nummer].y, vertices[nummer].z);
-      pieces[nummer].position.x = pieces[nummer].position.x + (verticesR[nummer].x - pieces[nummer].position.x) / speed;
-      pieces[nummer].position.y = pieces[nummer].position.y + (verticesR[nummer].y - pieces[nummer].position.y) / speed;
-      pieces[nummer].position.z = pieces[nummer].position.z + (verticesR[nummer].z - pieces[nummer].position.z) / speed;
+      if (pieceNummer < pieces.length - 10)
+        speed = 1;
 
-      verschil = pieces[nummer].position.x - vertices[nummer].x;
+      pieces[pieceNummer].position.x = pieces[pieceNummer].position.x + (verticesR[pieceNummer].x - pieces[pieceNummer].position.x) / speed;
+      pieces[pieceNummer].position.y = pieces[pieceNummer].position.y + (verticesR[pieceNummer].y - pieces[pieceNummer].position.y) / speed;
+      pieces[pieceNummer].position.z = pieces[pieceNummer].position.z + (verticesR[pieceNummer].z - pieces[pieceNummer].position.z) / speed;
+
+      verschil = pieces[pieceNummer].position.x - verticesR[pieceNummer].x;
       verschil = verschil.toFixed(2);
 
       if (verschil < 0.2 && verschil > -0.2) {
-        pieces[nummer].position.x = pieces[nummer].position.x - 30;
-        nummer++;
+        if (pieceNummer > 0) {
+          toon.innerHTML = "<p> " + label[mode] + " " + pieceNummer +"/" + pieces.length + " </p>";
+          pieceNummer--;
+        }
 
-        if (nummer > (pieces.length - 1)) {
-          nummer = 0;
-          //  richting = 0;
+        else {
+          console.log(" \n >> translateToRandom()");
+        //  alert(" \n >> translateToRandom klaar.");
           pointerDown();
         }
-        console.log("translateToRandom \n Nummer: " + nummer + "/" + aantalCubes + "\t verschil bijna nul: " + verschil);
       }
-
-      //   console.log("pieces[nummer].position.x - vertices[nummer].x: \n" + pieces[nummer].position.x + " - " + vertices[nummer].x);
-      //    console.log("nummer: " + nummer + "  verschil: " + verschil) ;
-
-
-
     }
 
     function startOrbitController() {
@@ -489,8 +438,8 @@
       controls.minPolarAngle = Math.PI * 0.35;     // tilt. , x as.
       controls.maxPolarAngle = Math.PI * 0.6;
 
-      controls.minAzimuthAngle = -Math.PI * 100 * 0.25;      // rot y as.
-      controls.maxAzimuthAngle = +Math.PI * 100 * 0.4;
+      controls.minAzimuthAngle = -Math.PI * 1 * 0.5;      // rot y as.
+      controls.maxAzimuthAngle = +Math.PI * 1 * 0.5;
 
       //controls.target.set(0, 10, 0);
       controls.minDistance = 20.0;
@@ -503,6 +452,7 @@
     function maakTekst(mess) {
       if (textMesh != null) {
         scene.remove(textMesh);
+        //  alert("LEEG");
       }
       scene.remove(textMesh);
 
@@ -561,35 +511,45 @@
 
       // scene
       scene = new THREE.Scene();
-      scene.background = new THREE.Color(0xaaaaaa);
+      scene.background = new THREE.Color(0x335533);
 
       scene.add(camera);
 
     }
 
     function pointerDown() {
+      mode++;
+      if (mode > 3)
+        mode = 0;
+
       //   alert("mode: " + mode ); 
-      if (mode == 0)
-        richting = 0
-      else if (mode == +1)
+      if (mode == 0 || mode == 2) {
+        richting = -1;
+        scene.background = new THREE.Color(0x335533);
+      }
+      else {
         richting = +1;
+        scene.background = new THREE.Color(0x000000);
+      }
       /*******************  stijl aanpassen:    ***************/
-      if (richting == +1) {
+      if (mode == +1) {
         toon.style.backgroundColor = "Green";
         toon.style.borderColor = "Yellow";
         toon.style.color = "yellow";
-      }
 
-      else if (richting == 0) {
-        toon.style.backgroundColor = "grey";
+        maakTekst("Transfer random blocks to a normal head....");
+        translateToNormal();
+      }
+      else if (mode == 3) {
+        maakTekst("Transfer a normal head to random blocks....");
+        translateToRandom();
+      }
+      else if (mode == 0) {
+        toon.style.backgroundColor = "Green";
         toon.style.borderColor = "CornflowerBlue";
         toon.style.color = "yellow";
       }
-
-      mode++;
-      if (mode > 1)
-        mode = 0;
-      toon.innerHTML = "<p> " + label[mode] + " </p>";
+      toon.innerHTML = "<p> " + label[mode] + " " + pieceNummer + " </p>";
 
 
     }   // einde pointerDown

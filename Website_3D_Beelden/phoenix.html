@@ -63,8 +63,8 @@
     let mess = "Waiting \n for \n Phoenix \n Build from blocks \n .............";
     let textMesh = null;
     let k = 0; let n = 0;
-    let richting = 1; let move = 1;
-    let rot = 1; let ringNummer = 1;
+    let richting = 1; let move = 1; let rot = 1;
+    let ringNummer = 1;
     let sceneKleur = 0x999999;
 
     init();
@@ -123,7 +123,7 @@
 
       if (ringen[ringNummer] != null)
         roteerRingen();
-  
+
       renderer.render(scene, camera);
     }  // end render(); 
 
