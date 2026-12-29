@@ -110,7 +110,7 @@
     let k = 0; let n = 0;
     let richting = 0;
     let rot = 1; let ringNummer = 1;
-    let schaal = 2;
+    let speedTeller = 0;
     let pieceNummer = 0;
 
     let showCPU = false;
@@ -319,19 +319,21 @@
             if (result.geometry.getAttribute("position").count > 0) {
               const piece = new THREE.Mesh(result.geometry, mesh.material);
 
-          //    if (cellY < 8) {
-           //     if ((cellY == 6 && cellX > 1) || (cellY != 6))  // in cellY==6 zitten twee corrupte cellen.              
-                {
-                  let pc = piece.clone();
-                  pieces.push(pc);
-                  // if (aantalCubes>3) 
+              //    if (cellY < 8) {
+              //     if ((cellY == 6 && cellX > 1) || (cellY != 6))  // in cellY==6 zitten twee corrupte cellen.                        
+              {
+                let pc = piece.clone();
+                pieces.push(pc);
+                if (aantalCubes > 3) {
                   scene.add(pc);
                   vertex.copy(box.position);
                   vertices.push(vertex);
-                  aantalCubes++;
                 }
-             // }  // end if cellY < 8 
+                aantalCubes++;
+              }
+              // }  // end if cellY < 8 
             }  // end if (result.geometry.getAttribute("position").count > 0)
+            aantalCubes = pieces.length;
 
             box.geometry.dispose();
             box.material.dispose();
@@ -340,7 +342,7 @@
         }   // end for y
         //  console.log(">> aantal boxes in y vlak: " + aantalCubes);
       }   // end for z
-    //  console.log("\n >> aantal boxes: " + aantalCubes + "\n");
+      //  console.log("\n >> aantal boxes: " + aantalCubes + "\n");
       //  console.log(">> cellYCenter: " + cellYCenter);
 
       maakRandomVertices(cellYCenter);
@@ -354,7 +356,7 @@
     function maakRandomVertices(cellYCenter) {
       let randomHoogte;
 
-      for (let i = 0; i < pieces.length; i++) {
+      for (let i = 0; i < pieces.length - 1; i++) {
         verticesR.push(new THREE.Vector3(
           Math.random() * cellYCenter - 30,
           Math.random() * cellYCenter,
@@ -364,8 +366,8 @@
     }  // einde maakRandomVertices(cellYCenter
 
     function toonRandomKop() {
-      // alert( pieces.length); 
-      for (let k = 0; k < pieces.length; k++) {
+      //  alert("toonRandomKop() " + pieces.length); 
+      for (let k = 0; k < pieces.length - 1; k++) {
         //    pieces[k].position.set(verticesR[k].x, verticesR[k].y, verticesR[k].z);  // ok
         pieces[k].position.x = verticesR[k].x;
         pieces[k].position.y = verticesR[k].y;
@@ -377,7 +379,7 @@
       let speed = 10;
       let verschil = 1000;
 
-      if (pieceNummer > 10)
+      if (speedTeller > 10)
         speed = 1;
 
       pieces[pieceNummer].position.x = pieces[pieceNummer].position.x + (vertices[pieceNummer].x - pieces[pieceNummer].position.x) / speed;
@@ -387,24 +389,26 @@
       verschil = pieces[pieceNummer].position.x - vertices[pieceNummer].x;
       verschil = verschil.toFixed(2);
 
-      if (verschil < 0.2 && verschil > -0.2) {  // op positie. 
-        if (pieceNummer < pieces.length - 10) {
-          toon.innerHTML = "<p> " + label[mode] + " " + pieceNummer + "/" + pieces.length  + " </p>";
+      if (verschil < 0.2 && verschil > -0.2) 
+      {  // op positie. 
+        if (pieceNummer < pieces.length - 5) {  // gek moet 5 minder....
+          toon.innerHTML = "<p> " + label[mode] + " " + pieceNummer + "/" + pieces.length + " </p>";
           pieceNummer++;
+          speedTeller++;
         }
         else {
           pointerDown();
-       //   console.log(" \n >> translateToNormal()");
-      //    alert(" \n >> translateToNormal klaar." + pieceNummer);
-        }    // einde reset 
-      }  // einde verschil  
+          //   console.log(" \n >> translateToNormal()");
+        //  alert(" \n >> translateToNormal klaar." + pieceNummer + "/" + pieces.length); 
+        }    
+      }  // einde verschil 0;  
     }  // einde translateToNormal() 
 
     function translateToRandom() {
       let speed = 10;
       let verschil = 1000;
 
-      if (pieceNummer < pieces.length - 10)
+      if (speedTeller > 10)
         speed = 1;
 
       pieces[pieceNummer].position.x = pieces[pieceNummer].position.x + (verticesR[pieceNummer].x - pieces[pieceNummer].position.x) / speed;
@@ -416,13 +420,14 @@
 
       if (verschil < 0.2 && verschil > -0.2) {
         if (pieceNummer > 0) {
-          toon.innerHTML = "<p> " + label[mode] + " " + pieceNummer +"/" + pieces.length + " </p>";
+          toon.innerHTML = "<p> " + label[mode] + " " + pieceNummer + "/" + pieces.length + " </p>";
           pieceNummer--;
+          speedTeller++;
         }
 
         else {
           console.log(" \n >> translateToRandom()");
-        //  alert(" \n >> translateToRandom klaar.");
+          //  alert(" \n >> translateToRandom klaar.");
           pointerDown();
         }
       }
@@ -526,6 +531,7 @@
       if (mode == 0 || mode == 2) {
         richting = -1;
         scene.background = new THREE.Color(0x335533);
+        speedTeller = 0;
       }
       else {
         richting = +1;
@@ -549,9 +555,8 @@
         toon.style.borderColor = "CornflowerBlue";
         toon.style.color = "yellow";
       }
+
       toon.innerHTML = "<p> " + label[mode] + " " + pieceNummer + " </p>";
-
-
     }   // einde pointerDown
 
     function toonCPU() {

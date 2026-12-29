@@ -183,11 +183,12 @@
         if (pieceNummer > aantalCubes - 1) {
           pieceNummer = 0;
           schaal = schaal * 2;  // label[mode] ;
+          maakTekst("Lego blocks, building a head.");
 
           if (schaal > 4) {
+          //  scene.remove(groepKop);
             schaal = 0.5;
           }
-          maakTekst("Lego blocks, building a head. Schaal: " + schaal);
         }
       }
 
@@ -348,8 +349,8 @@
       //  console.log(">> cellYCenter: " + cellYCenter);
       toonGroepKop();  // OK
       // toonRandomKop(cellYCenter);
-      maakTekst("Lego blocks, building a head. Schaal: " + schaal);
       document.getElementById("toon").removeAttribute("hidden");
+      maakTekst("Lego blocks, building a head.");
       pointerDown();
 
     };   // end splitsKop; 
@@ -448,7 +449,7 @@
         textMesh.scale.z = 0.05;
 
         textMesh.position.x = centerOffset;
-        textMesh.position.y = +30;
+        textMesh.position.y = -30;
         // 	textMesh.rotation.y = Math.PI * 2;
         textMesh.rotation.y = Math.PI * 2;
 
@@ -458,7 +459,7 @@
 
     function maakScene() {
       camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 2000);
-      camera.position.z = 100;
+      camera.position.z = 200;
       // scene
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0xaaaaaa);
@@ -487,9 +488,9 @@
       mode++;
       if (mode > 1)
         mode = 0;
+
       toon.innerHTML = "<p> " + label[mode] + " </p>";
-
-
+    
     }   // einde pointerDown
 
     function toonCPU() {
