@@ -10,9 +10,22 @@ import {
 
 import { mergeGroups, deepCloneAttribute } from './BufferGeometryUtils.js';
 
+/**
+ * @module SceneUtils
+ * @three_import import * as SceneUtils from 'three/addons/utils/SceneUtils.js';
+ */
+
 const _color = /*@__PURE__*/new Color();
 const _matrix = /*@__PURE__*/new Matrix4();
 
+/**
+ * This function creates a mesh for each instance of the given instanced mesh and
+ * adds it to a group. Each mesh will honor the current 3D transformation of its
+ * corresponding instance.
+ *
+ * @param {InstancedMesh} instancedMesh - The instanced mesh.
+ * @return {Group} A group of meshes.
+ */
 function createMeshesFromInstancedMesh( instancedMesh ) {
 
 	const group = new Group();
@@ -39,6 +52,13 @@ function createMeshesFromInstancedMesh( instancedMesh ) {
 
 }
 
+/**
+ * This function creates a mesh for each geometry-group of the given multi-material mesh and
+ * adds it to a group.
+ *
+ * @param {Mesh} mesh - The multi-material mesh.
+ * @return {Group} A group of meshes.
+ */
 function createMeshesFromMultiMaterialMesh( mesh ) {
 
 	if ( Array.isArray( mesh.material ) === false ) {
@@ -83,7 +103,7 @@ function createMeshesFromMultiMaterialMesh( mesh ) {
 			const type = attribute.array.constructor;
 
 			const newArray = new type( newLength );
-			const newAttribute = new BufferAttribute( newArray, itemSize );
+			const newAttribute = new BufferAttribute( newArray, itemSize, attribute.normalized );
 
 			for ( let k = start, n = 0; k < end; k ++, n ++ ) {
 
@@ -110,6 +130,16 @@ function createMeshesFromMultiMaterialMesh( mesh ) {
 
 }
 
+/**
+ * This function represents an alternative way to create 3D objects with multiple materials.
+ * Normally, {@link BufferGeometry#groups} are used which might introduce issues e.g. when
+ * exporting the object to a 3D format. This function accepts a geometry and an array of
+ * materials and creates for each material a mesh that is added to a group.
+ *
+ * @param {BufferGeometry} geometry - The geometry.
+ * @param {Array<Material>} materials - An array of materials.
+ * @return {Group} A group representing a multi-material object.
+ */
 function createMultiMaterialObject( geometry, materials ) {
 
 	const group = new Group();
@@ -124,6 +154,18 @@ function createMultiMaterialObject( geometry, materials ) {
 
 }
 
+
+/**
+ * Executes a reducer function for each vertex of the given 3D object.
+ * `reduceVertices()` returns a single value: the function's accumulated result.
+ *
+ * @param {Object3D} object - The 3D object that should be processed. It must have a
+ * geometry with a `position` attribute.
+ * @param {function(number,Vector3):number} func - The reducer function. First argument
+ * is the current value, second argument the current vertex.
+ * @param {any} initialValue - The initial value.
+ * @return {any} The result.
+ */
 function reduceVertices( object, func, initialValue ) {
 
 	let value = initialValue;
@@ -153,11 +195,7 @@ function reduceVertices( object, func, initialValue ) {
 
 					}
 
-					if ( ! child.isSkinnedMesh ) {
-
-						vertex.applyMatrix4( child.matrixWorld );
-
-					}
+					vertex.applyMatrix4( child.matrixWorld );
 
 					value = func( value, vertex );
 
@@ -174,8 +212,25 @@ function reduceVertices( object, func, initialValue ) {
 }
 
 /**
- * @param {InstancedMesh}
- * @param {function(int, int):int}
+ * Returns `true` if the given attribute holds per-instance data. Besides instanced
+ * buffer attributes, this also covers interleaved buffer attributes whose data is
+ * stored in an instanced interleaved buffer.
+ *
+ * @param {BufferAttribute|InterleavedBufferAttribute} attribute - The attribute to test.
+ * @return {boolean} Whether the attribute holds per-instance data.
+ */
+function isInstancedAttribute( attribute ) {
+
+	return attribute.isInstancedBufferAttribute === true ||
+		( attribute.isInterleavedBufferAttribute === true && attribute.data.isInstancedInterleavedBuffer === true );
+
+}
+
+/**
+ * Sorts the instances of the given instanced mesh.
+ *
+ * @param {InstancedMesh} mesh - The instanced mesh to sort.
+ * @param {function(number, number):number} compareFn - A custom compare function for the sort.
  */
 function sortInstancedMesh( mesh, compareFn ) {
 
@@ -183,6 +238,7 @@ function sortInstancedMesh( mesh, compareFn ) {
 
 	const instanceMatrixRef = deepCloneAttribute( mesh.instanceMatrix );
 	const instanceColorRef = mesh.instanceColor ? deepCloneAttribute( mesh.instanceColor ) : null;
+	const morphDataRef = mesh.morphTexture ? mesh.morphTexture.image.data.slice() : null;
 
 	const attributeRefs = new Map();
 
@@ -190,7 +246,7 @@ function sortInstancedMesh( mesh, compareFn ) {
 
 		const attribute = mesh.geometry.attributes[ name ];
 
-		if ( attribute.isInstancedBufferAttribute ) {
+		if ( isInstancedAttribute( attribute ) ) {
 
 			attributeRefs.set( attribute, deepCloneAttribute( attribute ) );
 
@@ -224,11 +280,24 @@ function sortInstancedMesh( mesh, compareFn ) {
 
 		}
 
+		if ( mesh.morphTexture ) {
+
+			const morphData = mesh.morphTexture.image.data;
+			const len = mesh.morphTexture.image.width;
+
+			for ( let j = 0; j < len; j ++ ) {
+
+				morphData[ i * len + j ] = morphDataRef[ refIndex * len + j ];
+
+			}
+
+		}
+
 		for ( const name in mesh.geometry.attributes ) {
 
 			const attribute = mesh.geometry.attributes[ name ];
 
-			if ( attribute.isInstancedBufferAttribute ) {
+			if ( isInstancedAttribute( attribute ) ) {
 
 				const attributeRef = attributeRefs.get( attribute );
 
@@ -243,6 +312,94 @@ function sortInstancedMesh( mesh, compareFn ) {
 
 	}
 
+	mesh.instanceMatrix.needsUpdate = true;
+
+	if ( mesh.instanceColor ) {
+
+		mesh.instanceColor.needsUpdate = true;
+
+	}
+
+	if ( mesh.morphTexture ) {
+
+		mesh.morphTexture.needsUpdate = true;
+
+	}
+
+	for ( const name in mesh.geometry.attributes ) {
+
+		const attribute = mesh.geometry.attributes[ name ];
+
+		if ( isInstancedAttribute( attribute ) ) {
+
+			attribute.needsUpdate = true;
+
+		}
+
+	}
+
+}
+
+/**
+ * Generator based alternative to {@link Object3D#traverse}.
+ *
+ * @param {Object3D} object - Object to traverse.
+ * @yields {Object3D} Objects that passed the filter condition.
+ */
+function* traverseGenerator( object ) {
+
+	yield object;
+
+	const children = object.children;
+
+	for ( let i = 0, l = children.length; i < l; i ++ ) {
+
+		yield* traverseGenerator( children[ i ] );
+
+	}
+
+}
+
+/**
+ * Generator based alternative to {@link Object3D#traverseVisible}.
+ *
+ * @param {Object3D} object Object to traverse.
+ * @yields {Object3D} Objects that passed the filter condition.
+ */
+function* traverseVisibleGenerator( object ) {
+
+	if ( object.visible === false ) return;
+
+	yield object;
+
+	const children = object.children;
+
+	for ( let i = 0, l = children.length; i < l; i ++ ) {
+
+		yield* traverseVisibleGenerator( children[ i ] );
+
+	}
+
+}
+
+/**
+ * Generator based alternative to {@link Object3D#traverseAncestors}.
+ *
+ * @param {Object3D} object Object to traverse.
+ * @yields {Object3D} Objects that passed the filter condition.
+ */
+function* traverseAncestorsGenerator( object ) {
+
+	const parent = object.parent;
+
+	if ( parent !== null ) {
+
+		yield parent;
+
+		yield* traverseAncestorsGenerator( parent );
+
+	}
+
 }
 
 export {
@@ -250,5 +407,8 @@ export {
 	createMeshesFromMultiMaterialMesh,
 	createMultiMaterialObject,
 	reduceVertices,
-	sortInstancedMesh
+	sortInstancedMesh,
+	traverseGenerator,
+	traverseVisibleGenerator,
+	traverseAncestorsGenerator
 };

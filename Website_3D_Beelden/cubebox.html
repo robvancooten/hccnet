@@ -43,7 +43,7 @@
         import { TextGeometry } from './jsm/geometries/TextGeometry.js';
         import Stats from './jsm/libs/stats.module.js';
 
-        var scene, camera, renderer;
+        let scene, camera, renderer;
         let controls;
         const stats = new Stats();
         let breedte = 64;  //512;
@@ -100,10 +100,7 @@
         function animate() {
             requestAnimationFrame(animate);
             controls.update();
-            //  lightHolder.quaternion.copy(camera.quaternion);
-            //     spotLightHelper.quaternion.copy(camera.quaternion);            
-            spotLight.quaternion.copy(camera.quaternion);
-
+            lightHolder.quaternion.copy(camera.quaternion);
             render();
         }
 
@@ -113,7 +110,6 @@
             renderer.render(scene, camera);
             bol.rotation.y = bol.rotation.y - richting * 0.03;
             box.rotation.y = box.rotation.y + richting * 0.005;
-
             //    spotLightHelper.update();
         }
 
@@ -291,16 +287,16 @@
             spotLight.distance = berekenAfstandSpotLightBol() + 10;
             spotLight.target = bol;
 
-            scene.add(spotLight);
+         //   scene.add(spotLight);
 
             spotLightHelper = new THREE.SpotLightHelper(spotLight, 0x00ff00, 100);
-            scene.add(spotLightHelper);
+          //  scene.add(spotLightHelper);
 
-            /*    lightHolder = new THREE.Group();
+                lightHolder = new THREE.Group();
                 lightHolder.add(spotLight);
-                lightHolder.add(directionalLight);
+              //  lightHolder.add(directionalLight);
                 lightHolder.add(spotLightHelper);
-                scene.add(lightHolder);    */
+                scene.add(lightHolder);    
             // lightHolder.quaternion.copy(camera.quaternion); // in the animation loop
 
         }

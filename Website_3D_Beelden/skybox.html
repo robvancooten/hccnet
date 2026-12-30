@@ -52,7 +52,8 @@
         var flamingo, mesh;
         var birdHolder;
         const mixers = [];
-        const clock = new THREE.Clock();
+        //    const clock = new THREE.Clock();  depreciated. 
+        const timer = new THREE.Timer();
         let delta = 0.003;
 
         /*****************  voor mist    ***************/
@@ -60,9 +61,9 @@
         let f = maxMist;   // VEEL mist 
         let teller = 0;
         let rot;
-        let r = +1;        
+        let r = +1;
 
-        init();          
+        init();
 
         function init() {
             maakMenu();
@@ -97,8 +98,9 @@
             requestAnimationFrame(animate);
             //   if (f < 0);
             //   controls.update(); // only required if controls.enableDamping = true
-
-            const delta = clock.getDelta();
+ 
+            timer.update();
+            const delta = timer.getDelta();
             for (let i = 0; i < mixers.length; i++) {
                 mixers[i].update(delta);
             }
@@ -357,7 +359,7 @@
             //  renderer.shadowMap.enabled = true;
             //  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
             document.body.appendChild(renderer.domElement);
-        }      
+        }
 
     </script>
 </body>

@@ -1,23 +1,75 @@
 import { Tab } from '../ui/Tab.js';
 import { List } from '../ui/List.js';
 import { Item } from '../ui/Item.js';
-import { createValueSpan } from '../ui/utils.js';
-import { ValueNumber, ValueSlider, ValueSelect, ValueCheckbox, ValueColor, ValueButton } from '../ui/Values.js';
+import { createValueSpan, info, showTooltip, hideTooltip } from '../ui/utils.js';
+import { ValueString, ValueNumber, ValueSlider, ValueSelect, ValueCheckbox, ValueColor, ValueButton } from '../ui/Values.js';
+
+function getShareValue( editor, value ) {
+
+	const options = editor.options;
+
+	if ( editor instanceof ValueSelect && ! Array.isArray( options ) ) return Object.keys( options ).find( ( label ) => options[ label ] === value );
+	if ( editor instanceof ValueColor ) return editor._getColorHex( value ).slice( 1 );
+
+	return String( value );
+
+}
+
+function parseShareValue( editor, value ) {
+
+	const options = editor.options;
+
+	if ( editor instanceof ValueSelect ) return Array.isArray( options ) ? options.find( ( option ) => String( option ) === value ) : Object.hasOwn( options, value ) ? options[ value ] : undefined;
+	if ( editor instanceof ValueColor ) return /^[0-9a-f]{6}$/i.test( value ) ? '#' + value : undefined;
+	if ( editor instanceof ValueCheckbox ) return value === 'true';
+	if ( editor instanceof ValueString ) return value;
+
+	const number = Number( value );
+	return value !== '' && Number.isFinite( number ) ? number : undefined;
+
+}
 
 class ParametersGroup {
 
 	constructor( parameters, name ) {
 
 		this.parameters = parameters;
-		this.name = name;
 
 		this.paramList = new Item( name );
+		this.paramList.setCollapsible( true );
+
+		this.objects = [];
+		parameters.groups.push( this );
 
 	}
 
 	close() {
 
 		this.paramList.close();
+
+		return this;
+
+	}
+
+	name( name ) {
+
+		this.paramList.setValue( 0, name );
+
+		return this;
+
+	}
+
+	show() {
+
+		this.paramList.show();
+
+		return this;
+
+	}
+
+	hide() {
+
+		this.paramList.hide();
 
 		return this;
 
@@ -50,6 +102,10 @@ class ParametersGroup {
 
 			item = this.addBoolean( object, property );
 
+		} else if ( type === 'string' ) {
+
+			item = this.addString( object, property );
+
 		} else if ( type === 'function' ) {
 
 			item = this.addButton( object, property, ...params );
@@ -60,15 +116,40 @@ class ParametersGroup {
 
 	}
 
+	_addInfo( editor, itemNode ) {
+
+		editor.info = ( text ) => {
+
+			info( itemNode, text );
+			return editor;
+
+		};
+
+	}
+
 	_addParameter( object, property, editor, subItem ) {
+
+		subItem.data[ 0 ].title = property;
 
 		editor.name = ( name ) => {
 
-			subItem.data[ 0 ].textContent = name;
+			subItem.data[ 0 ].title = name;
+
+			if ( subItem.data[ 0 ].childNodes.length > 0 && subItem.data[ 0 ].firstChild.nodeType === 3 /* Node.TEXT_NODE */ ) {
+
+				subItem.data[ 0 ].firstChild.textContent = name;
+
+			} else {
+
+				subItem.data[ 0 ].insertBefore( document.createTextNode( name ), subItem.data[ 0 ].firstChild );
+
+			}
 
 			return editor;
 
 		};
+
+		this._addInfo( editor, subItem.data[ 0 ] );
 
 		editor.listen = () => {
 
@@ -92,6 +173,76 @@ class ParametersGroup {
 			return editor;
 
 		};
+
+
+		this._registerParameter( object, property, editor, subItem );
+
+		const search = this.parameters.shareParams;
+
+		if ( search?.size ) {
+
+			// Let the example finish configuring the group and control before restoring it.
+			queueMicrotask( () => {
+
+				const value = search.get( this._getShareKey( subItem.data[ 0 ].title ) );
+
+				if ( value === null || value === getShareValue( editor, object[ property ] ) ) return;
+
+				const parsed = parseShareValue( editor, value );
+				if ( parsed !== undefined ) editor.setValue( parsed );
+
+			} );
+
+		}
+
+	}
+
+	_getShareKey( property ) {
+
+		for ( let item = this.paramList; item instanceof Item; item = item.parent ) {
+
+			property = item.getValue( 0 ) + '.' + property;
+
+		}
+
+		return property;
+
+	}
+
+	_registerParameter( object, property, editor, subItem ) {
+
+		this.objects.push( { object: object, key: property, editor: editor, subItem: subItem } );
+
+		editor.addEventListener( 'show', () => subItem.show() );
+		editor.addEventListener( 'hide', () => subItem.hide() );
+
+	}
+
+	addString( object, property ) {
+
+		const value = object[ property ];
+
+		const editor = new ValueString( { value } );
+		editor.addEventListener( 'change', ( { value } ) => {
+
+			object[ property ] = value;
+
+		} );
+
+		const description = createValueSpan();
+		description.textContent = property;
+
+		const subItem = new Item( description, editor.domElement );
+		this.paramList.add( subItem );
+
+		const itemRow = subItem.domElement.firstChild;
+		itemRow.classList.add( 'actionable' );
+
+		// extend object property
+
+		this._addParameter( object, property, editor, subItem );
+
+		return editor;
 
 	}
 
@@ -285,11 +436,25 @@ class ParametersGroup {
 
 		editor.name = ( name ) => {
 
-			editor.domElement.childNodes[ 0 ].textContent = name;
+			const buttonNode = editor.domElement.childNodes[ 0 ];
+
+			if ( buttonNode.childNodes.length > 0 && buttonNode.firstChild.nodeType === 3 /* Node.TEXT_NODE */ ) {
+
+				buttonNode.firstChild.textContent = name;
+
+			} else {
+
+				buttonNode.insertBefore( document.createTextNode( name ), buttonNode.firstChild );
+
+			}
 
 			return editor;
 
 		};
+
+		this._addInfo( editor, editor.domElement.childNodes[ 0 ] );
+
+		this._registerParameter( object, property, editor, subItem );
 
 		return editor;
 
@@ -299,13 +464,13 @@ class ParametersGroup {
 
 class Parameters extends Tab {
 
-	constructor() {
+	constructor( options = {} ) {
 
-		super( 'Parameters' );
+		super( options.name || 'Parameters', options );
 
 		const paramList = new List( 'Property', 'Value' );
 		paramList.domElement.classList.add( 'parameters' );
-		paramList.setGridStyle( '.5fr 1fr' );
+		paramList.setGridStyle( 'minmax(0, .5fr) minmax(0, 1fr)' );
 		paramList.domElement.style.minWidth = '300px';
 
 		const scrollWrapper = document.createElement( 'div' );
@@ -315,6 +480,10 @@ class Parameters extends Tab {
 
 		this.paramList = paramList;
 
+		this.groups = [];
+		this.shareParams = options.shareable ? new URLSearchParams( window.location.search ) : null;
+		this._shareTooltipTimeout = null;
+
 	}
 
 	createGroup( name ) {
@@ -322,8 +491,78 @@ class Parameters extends Tab {
 		const group = new ParametersGroup( this, name );
 
 		this.paramList.add( group.paramList );
+		if ( this.shareParams !== null && this.paramList.children.length === 1 ) {
+
+			const button = document.createElement( 'button' );
+			button.type = 'button';
+			button.title = 'Share';
+			button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4" cy="8" r="1.5"/><circle cx="12" cy="4" r="1.5"/><circle cx="12" cy="12" r="1.5"/><path d="M6 7L10 5M6 9L10 11" stroke-width="1.25"/></svg>';
+			button.className = 'console-copy-button parameters-share-button';
+			button.addEventListener( 'click', () => this._share( button ) );
+			group.paramList.itemRow.appendChild( button );
+
+		}
 
 		return group;
+
+	}
+
+	getShareURL() {
+
+		const url = new URL( window.location.href );
+
+		for ( const group of this.groups ) {
+
+			for ( const { object, key, editor, subItem } of group.objects ) {
+
+				if ( editor instanceof ValueButton ) continue;
+
+				const value = getShareValue( editor, object[ key ] );
+				if ( value !== undefined ) url.searchParams.set( group._getShareKey( subItem.data[ 0 ].title ), value );
+
+			}
+
+		}
+
+		return url.href;
+
+	}
+
+	async _share( button ) {
+
+		const url = this.getShareURL();
+
+		if ( navigator.share && window.matchMedia( '(pointer: coarse)' ).matches ) {
+
+			try {
+
+				await navigator.share( { url } );
+				return;
+
+			} catch ( error ) {
+
+				if ( error.name === 'AbortError' ) return;
+
+			}
+
+		}
+
+		let message = 'Settings URL copied to clipboard';
+
+		try {
+
+			await navigator.clipboard.writeText( url );
+
+		} catch {
+
+			message = 'Could not copy the settings URL';
+
+		}
+
+		showTooltip( button, message );
+
+		clearTimeout( this._shareTooltipTimeout );
+		this._shareTooltipTimeout = setTimeout( () => hideTooltip( button ), 3000 );
 
 	}
 

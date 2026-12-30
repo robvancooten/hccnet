@@ -228,7 +228,7 @@
             maakMist();
             function maakMist() {
                 fogwaarde++;
-                console.log("fogwaarde: " + fogwaarde); 
+             //   console.log("fogwaarde: " + fogwaarde); 
                 scene.fog = new THREE.FogExp2(0xcccccc, 0.00001 * fogwaarde);  // 0.0001 
                 if (fogwaarde==100)
                    fogwaarde=-100; 

@@ -288,7 +288,7 @@
 			renderer = new THREE.WebGLRenderer({ antialias: true });
 			if (schaduw) {
 				renderer.shadowMap.enabled = true;
-				renderer.shadowMap.type = THREE.PCFSoftShadowMap; // default THREE.PCFShadowMap
+				renderer.shadowMap.type = THREE.PCFShadowMap;   //  deprecated:  THREE.PCFSoftShadowMap; 
 			}
 
 			//	renderer.setPixelRatio(window.devicePixelRatio);
